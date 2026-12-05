@@ -8,7 +8,8 @@ How this project writes prose — README, `CHANGES`, commit messages,
 docstrings, source comments, and every `docs/` page — is set out
 separately in [WRITING.md](WRITING.md). Read that before changing any of
 it. The constraints every change is held to, and the map of what is
-where, are in [AGENTS.md](../AGENTS.md).
+where, are in [AGENTS.md](../AGENTS.md); architectural ownership and
+review criteria are in [REVIEW.md](../REVIEW.md).
 
 ## Getting set up
 
@@ -77,6 +78,13 @@ a green `pytest` is the proof for those. Markdown pages under `docs/`
 are not executed — see
 [WRITING.md](WRITING.md#documented-examples-that-run) for exactly which
 blocks run and the one mistake that silently removes a test.
+
+Check declared upstream workarounds in `.github/workarounds.toml` against
+`uv.lock` and `pnpm-lock.yaml`:
+
+```console
+$ PYTHONDONTWRITEBYTECODE=1 uv run python -B scripts/check_workarounds.py
+```
 
 Before claiming a test or a gate works, show it failing. A gate that has
 never been red is an assumption.
@@ -247,6 +255,32 @@ instantiation in a unit test — build docutils nodes directly. No
 unannotated test functions. No inline tuples in `parametrize` with three
 or more fields — use `NamedTuple`. No function-scoped Sphinx build
 fixtures.
+
+### Verifying test bite
+
+For Python bug fixes and behavioral changes, restore modified non-test
+production files to `origin/main` (or `<pre_fix_head>` when fixing a defect
+introduced earlier in the same pull request) and remove newly added production
+files temporarily, confirm `pytest` fails inside the real owner call, then
+restore `HEAD` and run the suite:
+
+```console
+$ mapfile -t mod_py < <(
+    git diff --name-only -M --diff-filter=MDR origin/main..HEAD -- '*.py' |
+      rg -v '(^|/)tests?/|(^|/)conftest\.py$|(^|/)test_[^/]*\.py$|_test\.py$'
+  ) &&
+  mapfile -t add_py < <(
+    git diff --name-only -M --diff-filter=A origin/main..HEAD -- '*.py' |
+      rg -v '(^|/)tests?/|(^|/)conftest\.py$|(^|/)test_[^/]*\.py$|_test\.py$'
+  ) &&
+  test -n "${mod_py[*]}${add_py[*]}" &&
+  { [ -z "${mod_py[*]}" ] ||
+      git restore --source=origin/main --worktree -- "${mod_py[@]}"; } &&
+  { [ -z "${add_py[*]}" ] || rm -f -- "${add_py[@]}"; } &&
+  ! uv run pytest -x &&
+  git restore --source=HEAD --worktree -- "${mod_py[@]}" "${add_py[@]}" &&
+  uv run pytest
+```
 
 ## Documentation
 
