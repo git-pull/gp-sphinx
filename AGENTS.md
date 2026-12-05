@@ -28,6 +28,8 @@ what was asked for.
 
 ## Which policy applies
 
+- Architecture boundaries, workspace ownership, rejected patterns, and review
+  criteria: [REVIEW.md](REVIEW.md)
 - Documentation, user-facing text, `CHANGES`, commit messages,
   docstrings, and source comments:
   [.github/WRITING.md](.github/WRITING.md)
@@ -50,6 +52,9 @@ be stated twice, the file listed above is the one that governs.
   output.
 - A passing gate is evidence only once it has been shown capable of
   failing. Pair a new test with a deliberate break that proves it bites.
+- Keep `AGENTS.md` (with `CLAUDE.md` symlinked to it) and package-scoped
+  `AGENTS.md` files as the only agent entrypoints; do not add `.cursor/rules`,
+  `.windsurfrules`, or `.augment-guidelines`.
 
 `pytest --doctest-modules` collects doctests from `.py` files under
 `testpaths` only: `packages/*/src`, `docs/_ext/`, and `tests/`. A
