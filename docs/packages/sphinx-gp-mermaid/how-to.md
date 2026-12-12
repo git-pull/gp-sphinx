@@ -47,6 +47,17 @@ flowchart LR
 
 `fit` and `preserve` do not rewrite the Mermaid graph. If a wide `flowchart LR` turns into a hard-to-read strip on phones, split it into smaller diagrams or use a top-to-bottom layout. Reach for `preserve` when the wide view is the useful artifact.
 
+## Choose the layout and look
+
+Mermaid 12 lays out flowchart, state, class, ER and requirement diagrams with ELK and draws most diagram types in the `neo` look. The extension keeps the classic output by default: {confval}`mermaid_layout` defaults to `dagre` and {confval}`mermaid_look` defaults to `classic`.
+
+```python
+mermaid_layout = "elk"
+mermaid_look = "neo"
+```
+
+`mermaid_look` applies to every diagram type; `neo` paints node borders with a gradient that starts at the palette's border colour. `mermaid_layout` applies to the five diagram types above and leaves mindmaps on Mermaid's own layout, which ELK cannot render. A value Mermaid does not recognise does not fail the build: an unknown look renders as `neo` and an unknown layout as `dagre`. Either value changes the render cache key, so changing it re-renders every diagram.
+
 ## Install the renderer
 
 Rendering shells out to [`mmdc`](https://github.com/mermaid-js/mermaid-cli), so the docs toolchain needs Node. Install it as a dev dependency:

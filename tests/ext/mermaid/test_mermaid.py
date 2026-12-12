@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import pathlib
 import re
@@ -225,6 +226,84 @@ def test_palette_defines_flowchart_colors(case: PaletteCase) -> None:
     for key in _REQUIRED_PALETTE_KEYS:
         assert key in palette, f"{case.test_id}: missing {key}"
         assert palette[key].startswith("#"), f"{case.test_id}: {key} not hex"
+
+
+class MermaidConfigCase(t.NamedTuple):
+    """A ``_mermaid_config`` call and the layout and look it must produce."""
+
+    test_id: str
+    kwargs: dict[str, str]
+    expect_look: str
+    expect_layout: str
+
+
+_MERMAID_CONFIG_CASES: list[MermaidConfigCase] = [
+    MermaidConfigCase(
+        test_id="defaults-keep-classic-dagre",
+        kwargs={},
+        expect_look="classic",
+        expect_layout="dagre",
+    ),
+    MermaidConfigCase(
+        test_id="elk-neo-override",
+        kwargs={"layout": "elk", "look": "neo"},
+        expect_look="neo",
+        expect_layout="elk",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "case",
+    _MERMAID_CONFIG_CASES,
+    ids=[c.test_id for c in _MERMAID_CONFIG_CASES],
+)
+def test_mermaid_config_layout_and_look(case: MermaidConfigCase) -> None:
+    """``layout`` reaches each layout-engine diagram type; ``look`` is global."""
+    cfg = sgm._mermaid_config("light", **case.kwargs)
+    assert cfg["look"] == case.expect_look
+    for diagram in sgm._LAYOUT_DIAGRAMS:
+        assert cfg[diagram] == {"layout": case.expect_layout}
+    # A top-level layout would override mindmap's cose-bilkent, which ELK cannot
+    # render, so layout is set per diagram type only.
+    assert "layout" not in cfg
+    assert "mindmap" not in cfg
+
+
+def test_render_cache_keys_on_layout_and_look(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: pathlib.Path,
+) -> None:
+    """Changing ``mermaid_layout`` or ``mermaid_look`` renders afresh."""
+    configs: list[dict[str, t.Any]] = []
+
+    def fake_render(app: object, source: str, config_json: str) -> str:
+        configs.append(json.loads(config_json))
+        return _FAKE_MMDC_SVG
+
+    monkeypatch.setattr(sgm, "_render", fake_render)
+
+    def render(layout: str, look: str) -> None:
+        config = types.SimpleNamespace(
+            mermaid_cmd="",
+            mermaid_puppeteer_config="",
+            mermaid_layout=layout,
+            mermaid_look=look,
+        )
+        app = types.SimpleNamespace(confdir=str(tmp_path), config=config)
+        sgm._render_cached(t.cast("t.Any", app), "flowchart LR a-->b", "light")
+
+    render("dagre", "classic")
+    render("dagre", "classic")
+    render("elk", "classic")
+    render("dagre", "neo")
+
+    assert [(c["flowchart"]["layout"], c["look"]) for c in configs] == [
+        ("dagre", "classic"),
+        ("elk", "classic"),
+        ("dagre", "neo"),
+    ]
+    assert len(list((tmp_path / "_mermaid_cache").glob("*.svg"))) == 3
 
 
 def _make_translator(tmp_path: pathlib.Path) -> types.SimpleNamespace:
@@ -501,6 +580,8 @@ def test_render_cache_is_idempotent(
     config = types.SimpleNamespace(
         mermaid_cmd="",
         mermaid_puppeteer_config="",
+        mermaid_layout="dagre",
+        mermaid_look="classic",
     )
     app = types.SimpleNamespace(confdir=str(tmp_path), config=config)
 
@@ -533,6 +614,7 @@ def test_setup_registers_components() -> None:
         "css": [],
         "connect": [],
     }
+    defaults: dict[str, object] = {}
 
     def add_node(node: object, **kwargs: object) -> None:
         recorded["nodes"].append(node)
@@ -540,8 +622,14 @@ def test_setup_registers_components() -> None:
     def add_directive(name: str, cls: object) -> None:
         recorded["directives"].append((name, cls))
 
-    def add_config_value(name: str, default: object, rebuild: object) -> None:
+    def add_config_value(
+        name: str,
+        default: object,
+        rebuild: object,
+        **kwargs: object,
+    ) -> None:
         recorded["config"].append(name)
+        defaults[name] = default
 
     def add_css_file(name: str, **kwargs: object) -> None:
         recorded["css"].append(name)
@@ -565,6 +653,8 @@ def test_setup_registers_components() -> None:
     assert ("mermaid", sgm.MermaidDirective) in recorded["directives"]
     assert "mermaid_cmd" in recorded["config"]
     assert "mermaid_puppeteer_config" in recorded["config"]
+    assert defaults["mermaid_layout"] == "dagre"
+    assert defaults["mermaid_look"] == "classic"
     assert "css/sphinx_gp_mermaid.css" in recorded["css"]
     assert [event for event, _ in recorded["connect"]] == [
         "config-inited",

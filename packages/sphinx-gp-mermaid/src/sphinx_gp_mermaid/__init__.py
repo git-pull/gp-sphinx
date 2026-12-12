@@ -25,6 +25,18 @@ plain ``` ```mermaid ``` fences route here too when
         a --> b
     :::
 
+Mermaid 12 defaults to the ELK layout and the ``neo`` look; two config values
+pick them instead, defaulting to the classic dagre output:
+
+``mermaid_layout``
+    Mermaid ``layout`` algorithm for flowchart, state, class, ER and
+    requirement diagrams. Default ``"dagre"``; ``"elk"`` selects ELK.
+``mermaid_look``
+    Mermaid ``look``: ``"classic"`` (default), ``"neo"``, or ``"handDrawn"``.
+
+Both are part of the render cache key, so changing either re-renders every
+diagram.
+
 Examples
 --------
 >>> from sphinx_gp_mermaid import setup
@@ -81,6 +93,16 @@ _EXTENSION_VERSION = "0.1.0a39"
 
 #: Bump to invalidate the on-disk render cache when render arguments change.
 _RENDER_VERSION = "mmdc11-furo-svg-v4"
+
+#: Mermaid 12 defaults to the ELK layout and the ``neo`` look; these keep the
+#: classic dagre output unless ``mermaid_layout``/``mermaid_look`` say otherwise.
+_DEFAULT_LAYOUT = "dagre"
+_DEFAULT_LOOK = "classic"
+
+#: Diagram types that lay out through mermaid's pluggable layout engine. The
+#: layout is set per type: a top-level ``layout`` also overrides mindmap's
+#: cose-bilkent layout, which ELK cannot render.
+_LAYOUT_DIAGRAMS = ("class", "er", "flowchart", "requirement", "state")
 
 #: Logical names for the two inlined variants (cache key, SVG id, CSS class).
 _THEME_LIGHT = "light"
@@ -477,18 +499,35 @@ def _puppeteer_config_file(app: Sphinx, tmpdir: pathlib.Path) -> pathlib.Path:
     return out
 
 
-def _mermaid_config(theme: str) -> dict[str, t.Any]:
+def _mermaid_config(
+    theme: str,
+    *,
+    layout: str = _DEFAULT_LAYOUT,
+    look: str = _DEFAULT_LOOK,
+) -> dict[str, t.Any]:
     """Return the mermaid ``-c`` config: base theme + furo palette + themeCSS.
 
+    ``look`` applies to every diagram type and overrides the ``neo`` that
+    mermaid 12 defaults flowchart, state, class, ER and sequence diagrams to.
+    ``layout`` applies to the diagram types in ``_LAYOUT_DIAGRAMS``; mindmaps
+    keep cose-bilkent. Both pass to mermaid unvalidated; mermaid 12 renders an
+    unknown ``look`` as ``neo`` and an unknown ``layout`` as dagre.
     ``block.padding: 0`` tiles block-beta panes contiguously; other diagram
     types ignore the ``block`` key.
 
     >>> cfg = _mermaid_config("light")
     >>> cfg["theme"], "themeVariables" in cfg, cfg["block"]["padding"]
     ('base', True, 0)
+    >>> cfg["look"], cfg["flowchart"]["layout"], "layout" in cfg
+    ('classic', 'dagre', False)
+    >>> cfg = _mermaid_config("dark", layout="elk", look="neo")
+    >>> cfg["look"], cfg["state"]["layout"]
+    ('neo', 'elk')
     """
     return {
         "theme": "base",
+        "look": look,
+        **{name: {"layout": layout} for name in _LAYOUT_DIAGRAMS},
         "block": {"padding": 0},
         "themeVariables": _PALETTES[theme],
         "themeCSS": _theme_css(theme),
@@ -552,7 +591,12 @@ def _render_cached(app: Sphinx, source: str, theme: str) -> str:
     pid-suffixed temp file moved into place with :meth:`pathlib.Path.replace`,
     so a parallel writer racing on the same digest never reads a torn SVG.
     """
-    config_json = json.dumps(_mermaid_config(theme), sort_keys=True)
+    config = _mermaid_config(
+        theme,
+        layout=app.config.mermaid_layout,
+        look=app.config.mermaid_look,
+    )
+    config_json = json.dumps(config, sort_keys=True)
     digest = _diagram_digest(source, theme, extra=config_json)
     cache_dir = pathlib.Path(app.confdir) / "_mermaid_cache"
     cache_file = cache_dir / f"{digest}.svg"
@@ -731,6 +775,25 @@ def setup(app: Sphinx) -> ExtensionMetadata:
     app.add_directive("mermaid", MermaidDirective)
     app.add_config_value("mermaid_cmd", "", "env")
     app.add_config_value("mermaid_puppeteer_config", "", "env")
+    app.add_config_value(
+        "mermaid_layout",
+        _DEFAULT_LAYOUT,
+        "env",
+        description=(
+            "Mermaid ``layout`` algorithm for flowchart, state, class, ER and "
+            "requirement diagrams: ``dagre`` keeps the classic layout, "
+            "``elk`` selects ELK, Mermaid 12's own default."
+        ),
+    )
+    app.add_config_value(
+        "mermaid_look",
+        _DEFAULT_LOOK,
+        "env",
+        description=(
+            "Mermaid ``look``: ``classic`` keeps the pre-12 appearance, "
+            "``neo`` is Mermaid 12's default, ``handDrawn`` sketches shapes."
+        ),
+    )
 
     _static_dir = str(pathlib.Path(__file__).parent / "_static")
 

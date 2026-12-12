@@ -63,6 +63,25 @@ $ pnpm add -D @mermaid-js/mermaid-cli
 When the renderer is unavailable the build still succeeds: diagrams degrade
 to their source text with a single warning.
 
+## Layout and look
+
+Mermaid 12 lays out flowchart, state, class, ER and requirement diagrams with
+ELK and draws most diagram types in the `neo` look. sphinx-gp-mermaid keeps
+the classic output by default and exposes both choices as config values.
+
+`mermaid_layout` (default `"dagre"`) takes `"dagre"` or `"elk"` and applies to
+flowchart, state, class, ER and requirement diagrams. `mermaid_look` (default
+`"classic"`) takes `"classic"`, `"neo"` or `"handDrawn"` and applies to every
+diagram type. In `conf.py`:
+
+```python
+mermaid_layout = "elk"
+mermaid_look = "neo"
+```
+
+Mindmaps keep Mermaid's own layout whatever `mermaid_layout` says. Both values
+are part of the render cache key, so changing either re-renders every diagram.
+
 ## Documentation
 
 See the [full documentation](https://gp-sphinx.git-pull.com/packages/sphinx-gp-mermaid/)
