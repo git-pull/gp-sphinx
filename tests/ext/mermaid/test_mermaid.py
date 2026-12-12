@@ -292,6 +292,10 @@ def test_mermaid_config_is_flat_with_hairline_borders(theme: str, look: str) -> 
     assert variables["primaryBorderColor"] == palette["primaryBorderColor"]
     assert variables["useGradient"] is False
     assert variables["dropShadow"] == "none"
+    label = re.search(r"\.edgeLabel p \{([^}]*)\}", cfg["themeCSS"])
+    assert label
+    assert f"background: {variables['primaryColor']}" in label[1]
+    assert f"border: 1px solid {variables['nodeBorder']}" in label[1]
     # The end marker's dot and ring are redrawn in lineColor, as the start dot is.
     end_rule = f"{sgm._STATE_END} path {{ stroke: {palette['lineColor']}; }}"
     assert end_rule in cfg["themeCSS"]

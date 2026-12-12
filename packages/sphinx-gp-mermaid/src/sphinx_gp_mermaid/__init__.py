@@ -219,9 +219,9 @@ _MONO_STACK = "'SFMono-Regular', Menlo, Consolas, Monaco, 'Liberation Mono', mon
 def _theme_css(theme: str) -> str:
     """Return the CSS injected into a rendered SVG for the given theme.
 
-    Renders ``:::cmd`` nodes in a monospace font so commands read as code;
-    centres each node label in its box; and collapses mermaid's three stacked
-    edge-label backgrounds into one padded chip in the theme's label colour.
+    Render ``:::cmd`` nodes in monospace and centre each label in its box.
+    Draw each edge label's background and border on its paragraph. Including
+    the 1px border, the padding matches a flowchart step (12px by 20px).
 
     Centering uses ``display: table`` + ``margin: 0 auto`` rather than a width
     or flex rule: the build's headless Chrome may render the font at a different
@@ -250,8 +250,8 @@ def _theme_css(theme: str) -> str:
         " .edgeLabel { background: transparent !important; }"
         " .edgeLabel p {"
         " background: " + bg + " !important;"
-        " padding: 3px 10px !important;"
-        " border-radius: 4px !important;"
+        " padding: 11px 19px !important;"
+        " border: 1px solid " + _HAIRLINE[theme] + " !important;"
         " white-space: normal !important;"
         " }"
     )

@@ -22,6 +22,22 @@ def test_wide_preview_keeps_labels_readable(page: Page, http_server_url: str) ->
         """svg => parseFloat(getComputedStyle(svg.querySelector('.nodeLabel')).fontSize)
             * svg.getScreenCTM().a >= 13.99""",
     )
+    for scheme in ("light", "dark"):
+        page.emulate_media(color_scheme=scheme)
+        assert drawing.locator("svg:visible").evaluate(
+            """svg => {
+                const rect = svg.querySelector('.node rect');
+                const text = svg.querySelector('.edgeLabel p');
+                const step = getComputedStyle(rect);
+                const label = getComputedStyle(text);
+                const height = el => el.getBoundingClientRect().height;
+                return label.backgroundColor === step.fill &&
+                    label.borderColor === step.stroke &&
+                    label.borderWidth === step.strokeWidth &&
+                    label.borderRadius === '0px' &&
+                    Math.abs(height(text) - height(rect)) < 1;
+            }""",
+        )
     assert drawing.evaluate(
         "el => Math.abs(2 * el.scrollLeft + el.clientWidth - el.scrollWidth) <= 1",
     )
