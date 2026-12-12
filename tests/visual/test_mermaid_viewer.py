@@ -121,6 +121,54 @@ def test_small_labels_and_overview(page: Page, http_server_url: str) -> None:
     expect(page.get_by_role("img", name="Gantt")).to_be_visible()
 
 
+def test_drag_overview_frame(page: Page, http_server_url: str) -> None:
+    """An off-center grab follows the pointer and stays put on release."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{http_server_url}/packages/sphinx-gp-mermaid/examples/")
+    page.get_by_role("button", name="Full view — Gantt").click()
+    dialog = page.get_by_role("dialog", name="Gantt")
+    overview = dialog.get_by_role("button", name="Center diagram")
+    view = dialog.get_by_role("region")
+    frame = overview.locator("span[aria-hidden]")
+    box = frame.bounding_box()
+    assert box is not None
+    x, y = box["x"] + 12, box["y"] + 15
+    left = view.evaluate("el => el.scrollLeft")
+    ratio = view.evaluate("el => el.scrollWidth") / overview.evaluate(
+        "el => el.clientWidth",
+    )
+    page.mouse.move(x, y)
+    page.mouse.down()
+    assert view.evaluate("el => el.scrollLeft") == left
+    for distance in (15, 45, -25):
+        page.mouse.move(x + distance, y, steps=3)
+        assert view.evaluate("el => el.scrollLeft") == pytest.approx(
+            left + distance * ratio,
+            abs=2,
+        )
+    before_release = view.evaluate("el => el.scrollLeft")
+    page.mouse.up()
+    assert view.evaluate("el => el.scrollLeft") == before_release
+    assert frame.evaluate(
+        """el => new Promise(resolve => requestAnimationFrame(
+            () => resolve(el.getBoundingClientRect().x)
+        ))""",
+    ) == pytest.approx(box["x"] - 25, abs=1)
+
+    # Capture keeps the drag alive outside the thumbnail until focus is lost.
+    page.mouse.down()
+    page.mouse.move(2, y)
+    assert view.evaluate("el => el.scrollLeft") == 0
+    page.evaluate("window.dispatchEvent(new Event('blur'))")
+    page.mouse.move(x, y)
+    page.mouse.up()
+    assert view.evaluate("el => el.scrollLeft") == 0
+    overview.press("Enter")
+    assert view.evaluate(
+        "el => Math.abs(2 * el.scrollLeft + el.clientWidth - el.scrollWidth) <= 1",
+    )
+
+
 @pytest.mark.only_browser("chromium")
 def test_pinch_and_blur(page: Page, http_server_url: str) -> None:
     """Drive simultaneous fingers with Chromium's touch input protocol."""

@@ -80,7 +80,7 @@
       <div class="gp-sphinx-mermaid__viewport" role="region" tabindex="0"
            aria-label="Diagram view" aria-description="Arrow keys pan. Plus and minus zoom. Zero fits the diagram."></div>
       <div class="gp-sphinx-mermaid__overview">
-        <button type="button" aria-label="Center diagram" title="Choose a point to center" hidden>
+        <button type="button" aria-label="Center diagram" title="Drag the frame or select a point to center" hidden>
           <span aria-hidden="true"></span>
         </button>
       </div>
@@ -119,10 +119,10 @@
     dialog.showModal();
     drawing.replaceWith(space);
     view.append(drawing);
-    const overview = makeOverview(view, drawing, width / height);
-
     const lifetime = new AbortController();
     const { signal } = lifetime;
+    const overview = makeOverview(view, drawing, width / height, signal);
+
     function close() {
       if (signal.aborted) return;
       lifetime.abort();
@@ -242,17 +242,66 @@
     resize.observe(view, { box: "border-box" });
   }
 
-  function makeOverview(view, drawing, aspect) {
+  function makeOverview(view, drawing, aspect, signal) {
     const slot = view.nextElementSibling;
     const map = slot.querySelector("button");
     const frame = map.querySelector("span");
+    let drag, moved;
+
+    function centeredAt({ u, v }) {
+      return {
+        left: u * view.scrollWidth - view.clientWidth / 2,
+        top: v * view.scrollHeight - view.clientHeight / 2,
+      };
+    }
+
+    map.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0 || drag) return;
+      map.focus({ preventScroll: true });
+      map.setPointerCapture(event.pointerId);
+      moved = false;
+      // Measure once. Dragging from the frame keeps the original grab point.
+      const box = frame.getBoundingClientRect();
+      const origin = event.target === frame
+        ? { left: view.scrollLeft, top: view.scrollTop }
+        : centeredAt(fraction(map, event));
+      drag = {
+        id: event.pointerId, x: event.clientX, y: event.clientY,
+        scaleX: view.clientWidth / box.width, scaleY: view.clientHeight / box.height,
+        ...origin,
+      };
+    });
+    map.addEventListener("pointermove", event => {
+      if (drag?.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (!moved && Math.hypot(dx, dy) < 3) return;
+      moved = true;
+      view.scrollTo({
+        left: drag.left + dx * drag.scaleX,
+        top: drag.top + dy * drag.scaleY,
+        behavior: "instant",
+      });
+    });
+    function endDrag(event) {
+      if (!drag || (event?.pointerId != null && event.pointerId !== drag.id)) return;
+      if (event?.type !== "pointerup") moved = true;
+      if (map.hasPointerCapture(drag.id)) map.releasePointerCapture(drag.id);
+      drag = null;
+    }
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture", "blur"]) {
+      map.addEventListener(type, endDrag);
+    }
+    window.addEventListener("blur", endDrag, { signal });
+    document.addEventListener("visibilitychange", endDrag, { signal });
     map.addEventListener("click", event => {
-      const point = event.detail ? fraction(map, event) : { u: 0.5, v: 0.5 };
-      view.scrollTo(point.u * view.scrollWidth - view.clientWidth / 2,
-                    point.v * view.scrollHeight - view.clientHeight / 2);
+      // Ignore the click synthesized after a drag, but keep keyboard activation.
+      if (event.detail && moved) return;
+      view.scrollTo(centeredAt(event.detail ? fraction(map, event) : { u: 0.5, v: 0.5 }));
     });
 
     function layout() {
+      endDrag();
       const spare = (view.clientHeight - drawing.offsetHeight) / 2 - 24;
       slot.style.setProperty("--gp-sphinx-mermaid-spare", Math.max(0, spare) + "px");
       const width = Math.min(slot.clientWidth, slot.clientHeight * aspect);
@@ -262,6 +311,8 @@
       map.hidden = hide;
       if (map.hidden) return;
       map.style.width = width + "px";
+      frame.style.width = 100 * view.clientWidth / view.scrollWidth + "%";
+      frame.style.height = 100 * view.clientHeight / view.scrollHeight + "%";
       if (map.childElementCount > 1) return;
       // Separate shadow trees keep the thumbnail's SVG IDs and marker URLs local.
       for (const variant of drawing.children) {
@@ -278,10 +329,9 @@
 
     function track() {
       if (map.hidden) return;
-      frame.style.left = 100 * view.scrollLeft / view.scrollWidth + "%";
-      frame.style.top = 100 * view.scrollTop / view.scrollHeight + "%";
-      frame.style.width = 100 * view.clientWidth / view.scrollWidth + "%";
-      frame.style.height = 100 * view.clientHeight / view.scrollHeight + "%";
+      const x = 100 * view.scrollLeft / view.clientWidth;
+      const y = 100 * view.scrollTop / view.clientHeight;
+      frame.style.transform = `translate(${x}%, ${y}%)`;
     }
     return { layout, track };
   }

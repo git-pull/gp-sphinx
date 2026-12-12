@@ -56,8 +56,10 @@ Tap a branch to open it in **Full view**, or use the button beside the caption. 
 | Show the whole diagram, including after rotation | **Fit** | `0` |
 | Return to the original scale | **Actual size** | `1` |
 | Zoom | **+** or **−**, the mouse wheel, or a two-finger pinch | `+` or `-` |
-| Pan | Arrow buttons, drag, or tap the overview when visible | Arrow keys |
+| Pan | Drag the diagram or use the arrow buttons | Arrow keys |
 | Return to the article | **Close diagram** | `Esc` |
+
+When there's room, an overview shows the whole diagram. Drag the outlined rectangle to follow a branch, or tap a point in the overview to center it.
 
 Double-tap to switch between the whole diagram and a closer view. Two fingers can pan and zoom together. A third finger has no separate command. Switching away from the window cancels the gesture. Closing the viewer returns focus to **Full view**.
 

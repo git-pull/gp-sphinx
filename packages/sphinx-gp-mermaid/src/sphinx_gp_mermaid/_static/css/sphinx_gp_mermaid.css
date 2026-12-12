@@ -280,6 +280,9 @@ body[data-theme="dark"] .gp-sphinx-mermaid__viewer {
   border-color: var(--color-foreground-border, GrayText);
   background: var(--color-background-primary, Canvas);
   pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   cursor: crosshair;
 }
 
@@ -289,9 +292,17 @@ body[data-theme="dark"] .gp-sphinx-mermaid__viewer {
 
 .gp-sphinx-mermaid__overview span[aria-hidden] {
   position: absolute;
+  top: 0;
+  left: 0;
+  cursor: grab;
   outline: 2px solid var(--color-brand-content, LinkText);
   border-radius: 0.125rem;
   background: color-mix(in srgb, var(--color-brand-content, LinkText) 8%, transparent);
+}
+
+.gp-sphinx-mermaid__overview button:not([hidden]):active,
+.gp-sphinx-mermaid__overview button:active span[aria-hidden] {
+  cursor: grabbing;
 }
 
 .gp-sphinx-mermaid__controls {
