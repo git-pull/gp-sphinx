@@ -29,6 +29,38 @@ workspace now requires Python 3.11 or newer. (#84)
 requires-python = ">=3.11"
 ```
 
+#### `sphinx-gp-mermaid`: Rendering requires mermaid-cli 12
+
+`sphinx-gp-mermaid` renders with `@mermaid-js/mermaid-cli` 12 or newer, which
+needs Node.js 22.13 or newer. With mermaid-cli 11 installed, every render
+fails and the diagram falls back to its source text with a warning. Flowchart,
+state and mindmap diagrams change size under mermaid-cli 12 even in the classic
+look, and the first build re-renders every cached diagram. Install the new
+renderer in the docs toolchain:
+
+```console
+$ pnpm add -D @mermaid-js/mermaid-cli@^12
+```
+
+(#89)
+
+### What's new
+
+#### `sphinx-gp-mermaid`: Choose the diagram layout and look
+
+Mermaid 12 lays out flowchart, state, class, ER and requirement diagrams with
+ELK and draws most diagram types in the `neo` look. `sphinx-gp-mermaid` keeps
+the classic output: {confval}`mermaid_layout` defaults to `"dagre"` and
+{confval}`mermaid_look` defaults to `"classic"`. Set either to opt into
+Mermaid 12's own appearance; mindmaps keep their layout whichever you choose.
+
+```python
+mermaid_layout = "elk"
+mermaid_look = "neo"
+```
+
+(#89)
+
 ### Fixes
 
 #### `sphinx-vite-builder`: Load the Hatchling hook with newer Hatchling
