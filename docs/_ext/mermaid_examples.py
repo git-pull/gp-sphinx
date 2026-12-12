@@ -62,30 +62,21 @@ def _figure_markup(light: str, dark: str, *, alt: str) -> str:
     True
     >>> markup.count("gp-sphinx-mermaid__variant--theme-")
     2
-    >>> 'role="img"' in markup and 'aria-hidden="true"' in markup
+    >>> markup.count('role="img"') == 1
     True
     >>> 'aria-label="A flow"' in markup
     True
     """
-    aria = f' aria-label="{html.escape(alt, quote=True)}"'
-    return "".join(
-        [
-            (
-                '<figure class="gp-sphinx-mermaid gp-sphinx-mermaid--fit" '
-                'data-mermaid-responsive="fit">'
-            ),
-            (
-                '<div class="gp-sphinx-mermaid__variant '
-                f'gp-sphinx-mermaid__variant--theme-light" role="img"{aria}>'
-                f"{light}</div>"
-            ),
-            (
-                '<div class="gp-sphinx-mermaid__variant '
-                'gp-sphinx-mermaid__variant--theme-dark" role="img" '
-                f'aria-hidden="true">{dark}</div>'
-            ),
-            "</figure>",
-        ],
+    return (
+        '<figure class="gp-sphinx-mermaid gp-sphinx-mermaid--fit" '
+        'data-mermaid-responsive="fit">'
+        '<div class="gp-sphinx-mermaid__drawing" role="img" '
+        f'aria-label="{html.escape(alt, quote=True)}">'
+        '<div class="gp-sphinx-mermaid__variant '
+        f'gp-sphinx-mermaid__variant--theme-light">{light}</div>'
+        '<div class="gp-sphinx-mermaid__variant '
+        f'gp-sphinx-mermaid__variant--theme-dark">{dark}</div>'
+        "</div></figure>"
     )
 
 

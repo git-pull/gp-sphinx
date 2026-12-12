@@ -168,13 +168,16 @@ def test_svgs_are_normalized(mermaid_html: str) -> None:
 def test_caption_alt_and_name_flow_through(mermaid_html: str) -> None:
     """Directive options surface as figcaption, aria-label, and figure id."""
     assert "<figcaption>How it flows.</figcaption>" in mermaid_html
-    assert 'aria-label="a to b"' in mermaid_html
+    assert (
+        '<div class="gp-sphinx-mermaid__drawing" role="img" aria-label="a to b">'
+        in mermaid_html
+    )
     assert 'id="flow-diagram"' in mermaid_html
     assert (
         'class="event-flow gp-sphinx-mermaid gp-sphinx-mermaid--preserve"'
         in mermaid_html
     )
-    assert mermaid_html.count('aria-hidden="true"') == 2
+    assert mermaid_html.count('aria-label="a to b"') == 1
 
 
 def test_responsive_policy_markup_flows_through(mermaid_html: str) -> None:
@@ -185,14 +188,14 @@ def test_responsive_policy_markup_flows_through(mermaid_html: str) -> None:
     assert 'data-mermaid-height="80"' in mermaid_html
 
 
-def test_stylesheet_ships_with_the_package(
+def test_viewer_assets_ship_with_the_package(
     mermaid_html_build: SharedSphinxResult,
     mermaid_html: str,
 ) -> None:
-    """The packaged CSS is linked in the page and copied into _static."""
-    assert "css/sphinx_gp_mermaid.css" in mermaid_html
-    css = mermaid_html_build.outdir / "_static" / "css" / "sphinx_gp_mermaid.css"
-    assert css.is_file()
+    """Standalone themes get both the inline styles and the viewer script."""
+    for asset in ("css/sphinx_gp_mermaid.css", "js/sphinx_gp_mermaid.js"):
+        assert asset in mermaid_html
+        assert (mermaid_html_build.outdir / "_static" / asset).is_file()
 
 
 def test_cache_dir_is_excluded_and_populated(

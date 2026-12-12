@@ -2,7 +2,7 @@
 
 # Examples
 
-Each diagram below pairs its mermaid source with the dual-theme inline SVG the extension renders it to — the light or dark variant follows the page theme, with no client-side script.
+Each example pairs Mermaid source with the SVG it produces. On a phone, swipe across a wide diagram to see the rest. Choose **Full view** and then **Fit** to see the whole diagram.
 
 ```{mermaid-examples}
 ```

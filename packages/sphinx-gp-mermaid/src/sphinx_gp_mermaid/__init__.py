@@ -1,10 +1,10 @@
 """Build-time mermaid rendering for Sphinx, producing inline SVG.
 
 Renders fenced ``mermaid`` blocks to inline ``<svg>`` at build time via
-``mmdc`` (`@mermaid-js/mermaid-cli`_), so diagrams paint with the page: there
-is no client-side mermaid runtime, no asynchronous pop-in, and no layout
-shift. The finished SVG ships as regular page DOM, so it also rides through
-gp-sphinx's SPA navigation with zero re-initialisation.
+``mmdc`` (`@mermaid-js/mermaid-cli`_), so diagrams paint with the page without
+a client-side Mermaid runtime. A deferred script sizes labels for small
+screens and lets readers open the SVG in a full-window viewer. Inline
+diagrams remain available without JavaScript.
 
 Each diagram is rendered twice — a light and a dark variant — and both are
 inlined, toggled by CSS on ``body[data-theme]`` (see
@@ -112,9 +112,7 @@ _MIN_WIDTH_DIAGRAMS = ("flowchart", "state")
 _THEME_LIGHT = "light"
 _THEME_DARK = "dark"
 
-#: Author-facing responsive policies. ``fit`` scales the SVG down to the
-#: available column; ``preserve`` keeps its intrinsic width and lets the figure
-#: scroll horizontally.
+#: Inline sizing policies for the directive.
 _RESPONSIVE_FIT = "fit"
 _RESPONSIVE_PRESERVE = "preserve"
 _RESPONSIVE_POLICIES = (_RESPONSIVE_FIT, _RESPONSIVE_PRESERVE)
@@ -474,8 +472,9 @@ class MermaidDirective(SphinxDirective):
     class : str
         Extra CSS class or classes on the outer ``<figure>``.
     responsive : {"fit", "preserve"}
-        ``fit`` scales the SVG down to the column; ``preserve`` keeps the
-        intrinsic SVG width and scrolls horizontally when needed.
+        ``fit`` (default) scales the diagram to the column and limits shrinking
+        on small screens. ``preserve`` keeps the intrinsic SVG width. Wide
+        diagrams scroll horizontally with either setting.
     """
 
     has_content = True
@@ -775,7 +774,7 @@ def html_visit_mermaid_inline(self: HTML5Translator, node: mermaid_inline) -> No
 
     caption: str = node.get("caption", "")
     alt = node.get("alt", "") or caption
-    aria = f' aria-label="{html.escape(alt, quote=True)}"' if alt else ""
+    aria = f' role="img" aria-label="{html.escape(alt, quote=True)}"' if alt else ""
     responsive: str = node.get("responsive", _RESPONSIVE_FIT)
     attrs = {
         "data-mermaid-responsive": responsive,
@@ -796,13 +795,12 @@ def html_visit_mermaid_inline(self: HTML5Translator, node: mermaid_inline) -> No
             **attrs,
         ),
         (
+            f'<div class="gp-sphinx-mermaid__drawing"{aria}>'
             '<div class="gp-sphinx-mermaid__variant '
-            f'gp-sphinx-mermaid__variant--theme-light" role="img"{aria}>{light}</div>'
-        ),
-        (
+            f'gp-sphinx-mermaid__variant--theme-light">{light}</div>'
             '<div class="gp-sphinx-mermaid__variant '
-            'gp-sphinx-mermaid__variant--theme-dark" role="img" '
-            f'aria-hidden="true">{dark}</div>'
+            f'gp-sphinx-mermaid__variant--theme-dark">{dark}</div>'
+            "</div>"
         ),
     ]
     if caption:
@@ -861,7 +859,7 @@ def texinfo_visit_mermaid_inline(
 
 
 def setup(app: Sphinx) -> ExtensionMetadata:
-    """Register the directive, node, config values, and stylesheet.
+    """Register the directive, node, config values, and viewer assets.
 
     Parameters
     ----------
@@ -926,6 +924,7 @@ def setup(app: Sphinx) -> ExtensionMetadata:
     app.connect("config-inited", _exclude_cache_dir)
     app.connect("builder-inited", _add_static_path)
     app.add_css_file("css/sphinx_gp_mermaid.css")
+    app.add_js_file("js/sphinx_gp_mermaid.js", loading_method="defer")
 
     return {
         "version": _EXTENSION_VERSION,
