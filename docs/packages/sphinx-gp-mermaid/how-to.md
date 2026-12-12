@@ -60,7 +60,7 @@ mermaid_look = "neo"
 
 ## Install the renderer
 
-Rendering shells out to [`mmdc`](https://github.com/mermaid-js/mermaid-cli), so the docs toolchain needs Node. Install it as a dev dependency:
+Rendering shells out to [`mmdc`](https://github.com/mermaid-js/mermaid-cli), so the docs toolchain needs Node 22.13 or newer. The extension needs mermaid-cli 12 or newer. Install it as a dev dependency:
 
 ```console
 $ pnpm add -D @mermaid-js/mermaid-cli

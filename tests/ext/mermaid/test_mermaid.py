@@ -6,6 +6,7 @@ import json
 import logging
 import pathlib
 import re
+import subprocess
 import types
 import typing as t
 
@@ -304,6 +305,29 @@ def test_render_cache_keys_on_layout_and_look(
         ("dagre", "neo"),
     ]
     assert len(list((tmp_path / "_mermaid_cache").glob("*.svg"))) == 3
+
+
+def test_render_passes_no_font_embed(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: pathlib.Path,
+) -> None:
+    """``mmdc`` runs with ``--no-font-embed`` so inlined SVGs carry no font CSS."""
+    argvs: list[list[str]] = []
+
+    def fake_run(argv: list[str], **kwargs: object) -> None:
+        argvs.append(argv)
+        out_file = pathlib.Path(argv[argv.index("-o") + 1])
+        out_file.write_text(_FAKE_MMDC_SVG, encoding="utf-8")
+
+    monkeypatch.setattr(sgm, "_resolve_mmdc", lambda app: ["mmdc"])
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    config = types.SimpleNamespace(mermaid_cmd="", mermaid_puppeteer_config="")
+    app = types.SimpleNamespace(confdir=str(tmp_path), config=config)
+
+    svg = sgm._render(t.cast("t.Any", app), "flowchart LR a-->b", "{}")
+
+    assert svg == _FAKE_MMDC_SVG
+    assert "--no-font-embed" in argvs[0]
 
 
 def _make_translator(tmp_path: pathlib.Path) -> types.SimpleNamespace:

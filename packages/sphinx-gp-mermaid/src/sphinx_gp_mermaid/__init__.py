@@ -25,8 +25,9 @@ plain ``` ```mermaid ``` fences route here too when
         a --> b
     :::
 
-Mermaid 12 defaults to the ELK layout and the ``neo`` look; two config values
-pick them instead, defaulting to the classic dagre output:
+Rendering needs ``@mermaid-js/mermaid-cli`` 12 or newer (Node.js 22.13+). Mermaid
+12 defaults to the ELK layout and the ``neo`` look; two config values pick them
+instead, defaulting to the classic dagre output:
 
 ``mermaid_layout``
     Mermaid ``layout`` algorithm for flowchart, state, class, ER and
@@ -92,7 +93,7 @@ logging.getLogger(__name__).addHandler(logging.NullHandler())
 _EXTENSION_VERSION = "0.1.0a39"
 
 #: Bump to invalidate the on-disk render cache when render arguments change.
-_RENDER_VERSION = "mmdc11-furo-svg-v4"
+_RENDER_VERSION = "mmdc12-furo-svg-v5"
 
 #: Mermaid 12 defaults to the ELK layout and the ``neo`` look; these keep the
 #: classic dagre output unless ``mermaid_layout``/``mermaid_look`` say otherwise.
@@ -562,6 +563,9 @@ def _render(app: Sphinx, source: str, config_json: str) -> str:
             str(config_file),
             "-p",
             str(_puppeteer_config_file(app, tmpdir)),
+            # mmdc 12 embeds fonts into the SVG by default. Inlined SVGs use the
+            # page's fonts, and the embedded Font Awesome/KaTeX CSS is unscoped.
+            "--no-font-embed",
         ]
         try:
             subprocess.run(

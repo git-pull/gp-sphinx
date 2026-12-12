@@ -53,8 +53,9 @@ its intrinsic width and scroll horizontally instead of shrinking labels.
 ## Renderer toolchain
 
 Rendering shells out to `mmdc`, resolved from the `mermaid_cmd` config value,
-then `<confdir>/node_modules/.bin/mmdc`, then `PATH`. Install it in the docs
-toolchain:
+then `<confdir>/node_modules/.bin/mmdc`, then `PATH`. It needs
+`@mermaid-js/mermaid-cli` 12 or newer, which needs Node.js 22.13 or newer.
+Install it in the docs toolchain:
 
 ```console
 $ pnpm add -D @mermaid-js/mermaid-cli
