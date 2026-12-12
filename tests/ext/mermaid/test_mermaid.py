@@ -240,16 +240,16 @@ class MermaidConfigCase(t.NamedTuple):
 
 _MERMAID_CONFIG_CASES: list[MermaidConfigCase] = [
     MermaidConfigCase(
-        test_id="defaults-keep-classic-dagre",
+        test_id="defaults-elk-neo",
         kwargs={},
-        expect_look="classic",
-        expect_layout="dagre",
-    ),
-    MermaidConfigCase(
-        test_id="elk-neo-override",
-        kwargs={"layout": "elk", "look": "neo"},
         expect_look="neo",
         expect_layout="elk",
+    ),
+    MermaidConfigCase(
+        test_id="dagre-classic-override",
+        kwargs={"layout": "dagre", "look": "classic"},
+        expect_look="classic",
+        expect_layout="dagre",
     ),
 ]
 
@@ -710,8 +710,8 @@ def test_setup_registers_components() -> None:
     assert ("mermaid", sgm.MermaidDirective) in recorded["directives"]
     assert "mermaid_cmd" in recorded["config"]
     assert "mermaid_puppeteer_config" in recorded["config"]
-    assert defaults["mermaid_layout"] == "dagre"
-    assert defaults["mermaid_look"] == "classic"
+    assert defaults["mermaid_layout"] == "elk"
+    assert defaults["mermaid_look"] == "neo"
     assert "css/sphinx_gp_mermaid.css" in recorded["css"]
     assert [event for event, _ in recorded["connect"]] == [
         "config-inited",

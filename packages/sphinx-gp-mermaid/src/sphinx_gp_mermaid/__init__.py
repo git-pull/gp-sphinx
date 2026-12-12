@@ -25,15 +25,15 @@ plain ``` ```mermaid ``` fences route here too when
         a --> b
     :::
 
-Rendering needs ``@mermaid-js/mermaid-cli`` 12 or newer (Node.js 22.13+). Mermaid
-12 defaults to the ELK layout and the ``neo`` look; two config values pick them
-instead, defaulting to the classic dagre output:
+Rendering needs ``@mermaid-js/mermaid-cli`` 12 or newer (Node.js 22.13+).
+Diagrams use Mermaid 12's ELK layout and ``neo`` look, drawn with gp-furo's
+hairline border; two config values opt back into Mermaid 11's:
 
 ``mermaid_layout``
     Mermaid ``layout`` algorithm for flowchart, state, class, ER and
-    requirement diagrams. Default ``"dagre"``; ``"elk"`` selects ELK.
+    requirement diagrams. Default ``"elk"``; ``"dagre"`` selects dagre.
 ``mermaid_look``
-    Mermaid ``look``: ``"classic"`` (default), ``"neo"``, or ``"handDrawn"``.
+    Mermaid ``look``: ``"neo"`` (default), ``"classic"``, or ``"handDrawn"``.
 
 Both are part of the render cache key, so changing either re-renders every
 diagram.
@@ -95,10 +95,9 @@ _EXTENSION_VERSION = "0.1.0a39"
 #: Bump to invalidate the on-disk render cache when render arguments change.
 _RENDER_VERSION = "mmdc12-furo-svg-v5"
 
-#: Mermaid 12 defaults to the ELK layout and the ``neo`` look; these keep the
-#: classic dagre output unless ``mermaid_layout``/``mermaid_look`` say otherwise.
-_DEFAULT_LAYOUT = "dagre"
-_DEFAULT_LOOK = "classic"
+#: Mermaid 12's own defaults; ``dagre`` and ``classic`` are Mermaid 11's.
+_DEFAULT_LAYOUT = "elk"
+_DEFAULT_LOOK = "neo"
 
 #: Diagram types that lay out through mermaid's pluggable layout engine. The
 #: layout is set per type: a top-level ``layout`` also overrides mindmap's
@@ -603,10 +602,10 @@ def _mermaid_config(
     >>> cfg["theme"], "themeVariables" in cfg, cfg["block"]["padding"]
     ('base', True, 0)
     >>> cfg["look"], cfg["flowchart"]["layout"], "layout" in cfg
-    ('classic', 'dagre', False)
-    >>> cfg = _mermaid_config("dark", layout="elk", look="neo")
+    ('neo', 'elk', False)
+    >>> cfg = _mermaid_config("dark", layout="dagre", look="classic")
     >>> cfg["look"], cfg["state"]["layout"]
-    ('neo', 'elk')
+    ('classic', 'dagre')
 
     ER rows stripe with palette colours in every look:
 
@@ -897,8 +896,8 @@ def setup(app: Sphinx) -> ExtensionMetadata:
         "env",
         description=(
             "Mermaid ``layout`` algorithm for flowchart, state, class, ER and "
-            "requirement diagrams: ``dagre`` keeps the classic layout, "
-            "``elk`` selects ELK, Mermaid 12's own default."
+            "requirement diagrams: ``elk`` is Mermaid 12's own default, "
+            "``dagre`` is Mermaid 11's."
         ),
     )
     app.add_config_value(
@@ -906,8 +905,9 @@ def setup(app: Sphinx) -> ExtensionMetadata:
         _DEFAULT_LOOK,
         "env",
         description=(
-            "Mermaid ``look``: ``classic`` keeps the pre-12 appearance, "
-            "``neo`` is Mermaid 12's default, ``handDrawn`` sketches shapes."
+            "Mermaid ``look``: ``neo`` is Mermaid 12's default, drawn with "
+            "gp-furo's hairline border; ``classic`` is Mermaid 11's, "
+            "``handDrawn`` sketches shapes."
         ),
     )
 

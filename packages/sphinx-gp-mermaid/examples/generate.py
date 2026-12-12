@@ -62,12 +62,12 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--layout",
         default=sgm._DEFAULT_LAYOUT,
-        help="Mermaid layout (mermaid_layout): dagre or elk (default: %(default)s)",
+        help="Mermaid layout (mermaid_layout): elk or dagre (default: %(default)s)",
     )
     parser.add_argument(
         "--look",
         default=sgm._DEFAULT_LOOK,
-        help="Mermaid look (mermaid_look): classic, neo or handDrawn "
+        help="Mermaid look (mermaid_look): neo, classic or handDrawn "
         "(default: %(default)s)",
     )
     parser.add_argument(

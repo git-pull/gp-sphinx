@@ -66,18 +66,19 @@ to their source text with a single warning.
 
 ## Layout and look
 
-Mermaid 12 lays out flowchart, state, class, ER and requirement diagrams with
-ELK and draws most diagram types in the `neo` look. sphinx-gp-mermaid keeps
-the classic output by default and exposes both choices as config values.
+Diagrams use Mermaid 12's ELK layout and `neo` look, drawn with gp-furo's
+hairline border: a flat, pale outline with no gradient or shadow, as on
+gp-furo tables and admonitions. Two config values opt back into Mermaid 11's
+layout and look.
 
-`mermaid_layout` (default `"dagre"`) takes `"dagre"` or `"elk"` and applies to
+`mermaid_layout` (default `"elk"`) takes `"elk"` or `"dagre"` and applies to
 flowchart, state, class, ER and requirement diagrams. `mermaid_look` (default
-`"classic"`) takes `"classic"`, `"neo"` or `"handDrawn"` and applies to every
+`"neo"`) takes `"neo"`, `"classic"` or `"handDrawn"` and applies to every
 diagram type. In `conf.py`:
 
 ```python
-mermaid_layout = "elk"
-mermaid_look = "neo"
+mermaid_layout = "dagre"
+mermaid_look = "classic"
 ```
 
 Mindmaps keep Mermaid's own layout whatever `mermaid_layout` says. Both values
