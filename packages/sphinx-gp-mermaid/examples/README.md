@@ -26,6 +26,18 @@ Render every source in both themes:
 $ uv run python packages/sphinx-gp-mermaid/examples/generate.py
 ```
 
+`rendered/` holds the default output: `mermaid_layout = "elk"` and
+`mermaid_look = "neo"`. To render another variant, pass `--layout` (`elk` or
+`dagre`) and `--look` (`neo`, `classic` or `handDrawn`), and write it outside
+`rendered/` with `--output-dir`:
+
+```console
+$ uv run python packages/sphinx-gp-mermaid/examples/generate.py \
+    --layout dagre \
+    --look classic \
+    --output-dir /path/to/variant
+```
+
 ## Flowchart
 
 ```

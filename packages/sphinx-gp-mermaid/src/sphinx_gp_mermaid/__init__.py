@@ -25,6 +25,19 @@ plain ``` ```mermaid ``` fences route here too when
         a --> b
     :::
 
+Rendering needs ``@mermaid-js/mermaid-cli`` 12 or newer (Node.js 22.13+).
+Diagrams use Mermaid 12's ELK layout and ``neo`` look, drawn with gp-furo's
+hairline border; two config values opt back into Mermaid 11's:
+
+``mermaid_layout``
+    Mermaid ``layout`` algorithm for flowchart, state, class, ER and
+    requirement diagrams. Default ``"elk"``; ``"dagre"`` selects dagre.
+``mermaid_look``
+    Mermaid ``look``: ``"neo"`` (default), ``"classic"``, or ``"handDrawn"``.
+
+Both are part of the render cache key, so changing either re-renders every
+diagram.
+
 Examples
 --------
 >>> from sphinx_gp_mermaid import setup
@@ -80,7 +93,20 @@ logging.getLogger(__name__).addHandler(logging.NullHandler())
 _EXTENSION_VERSION = "0.1.0a39"
 
 #: Bump to invalidate the on-disk render cache when render arguments change.
-_RENDER_VERSION = "mmdc11-furo-svg-v4"
+_RENDER_VERSION = "mmdc12-furo-svg-v5"
+
+#: Mermaid 12's own defaults; ``dagre`` and ``classic`` are Mermaid 11's.
+_DEFAULT_LAYOUT = "elk"
+_DEFAULT_LOOK = "neo"
+
+#: Diagram types that lay out through mermaid's pluggable layout engine. The
+#: layout is set per type: a top-level ``layout`` also overrides mindmap's
+#: cose-bilkent layout, which ELK cannot render.
+_LAYOUT_DIAGRAMS = ("class", "er", "flowchart", "requirement", "state")
+
+#: Diagram types whose nodes mermaid 12.4.1 widens to ``minNodeWidth`` (default
+#: 120); 0 keeps short labels at their natural width, as in mermaid 11.
+_MIN_WIDTH_DIAGRAMS = ("flowchart", "state")
 
 #: Logical names for the two inlined variants (cache key, SVG id, CSS class).
 _THEME_LIGHT = "light"
@@ -128,6 +154,65 @@ _PALETTES: dict[str, dict[str, str]] = {
     },
 }
 
+#: ER attribute-row stripes, drawn from the palette. mermaid derives
+#: ``rowOdd``/``rowEven`` from ``darkMode``, which the ``base`` theme leaves
+#: unset, so the dark variant would otherwise get near-white rows.
+_ER_ROWS: dict[str, dict[str, str]] = {
+    _THEME_LIGHT: {
+        "rowOdd": _PALETTES[_THEME_LIGHT]["background"],
+        "rowEven": _PALETTES[_THEME_LIGHT]["primaryColor"],
+    },
+    _THEME_DARK: {
+        "rowOdd": _PALETTES[_THEME_DARK]["primaryColor"],
+        "rowEven": _PALETTES[_THEME_DARK]["background"],
+    },
+}
+
+#: Node, cluster and actor border: gp-furo's table hairline, the
+#: ``--color-background-border`` token in gp-furo-tokens.
+_HAIRLINE: dict[str, str] = {
+    _THEME_LIGHT: "#eeebee",
+    _THEME_DARK: "#303335",
+}
+
+#: Sequence-diagram lifelines: ``--color-foreground-border`` in gp-furo-tokens.
+#: ``actorLineColor`` derives from ``actorBorder``, so on the hairline a lifeline
+#: would vanish.
+_LIFELINE: dict[str, str] = {
+    _THEME_LIGHT: "#878787",
+    _THEME_DARK: "#666666",
+}
+
+#: ``themeVariables`` merged over ``_PALETTES`` in every look. The ``base`` theme
+#: derives node, cluster, actor, requirement and person borders from the brand
+#: ``primaryBorderColor``; these draw ``_HAIRLINE`` instead, flat: no gradient or
+#: shadow, and gp-furo's 0.2rem corner radius (3.2px). ``useGradient``,
+#: ``dropShadow`` and ``radius`` only reach the ``neo`` look. ``primaryBorderColor``
+#: stays the brand colour: gantt bars, quadrant borders and gitGraph tags derive
+#: from it and need the contrast.
+_FLAT_VARIABLES: dict[str, dict[str, t.Any]] = {
+    theme: {
+        "nodeBorder": hairline,
+        "clusterBorder": hairline,
+        "actorBorder": hairline,
+        "requirementBorderColor": hairline,
+        "personBorder": hairline,
+        "actorLineColor": _LIFELINE[theme],
+        "useGradient": False,
+        "dropShadow": "none",
+        "radius": 3.2,
+    }
+    for theme, hairline in _HAIRLINE.items()
+}
+
+#: Matches the state-diagram end marker, which has no class of its own. Depends
+#: on mermaid 12.4.1: ``stateEnd.ts`` (``rendering-util/rendering-elements/
+#: shapes``) draws its ring from ``lineColor`` and its dot from ``stateBorder``
+#: or ``nodeBorder``, and the node id is ``<svg id>-state-<state>_end-<n>``.
+#: ``stateBorder`` also strokes state boxes and frames, so a variable cannot
+#: set the dot without undoing the hairline there.
+_STATE_END = '.node[id*="-state-"][id*="_end-"]'
+
 #: Monospace stack matching gp-furo's ``--font-stack--monospace``.
 _MONO_STACK = "'SFMono-Regular', Menlo, Consolas, Monaco, 'Liberation Mono', monospace"
 
@@ -170,6 +255,26 @@ def _theme_css(theme: str) -> str:
         " border-radius: 4px !important;"
         " white-space: normal !important;"
         " }"
+    )
+
+
+def _flat_css(theme: str) -> str:
+    """Return CSS that keeps diagrams flat and the state end marker visible.
+
+    Sequence actors carry a hard-coded ``filter`` attribute that ``dropShadow``
+    does not reach; a CSS ``filter`` outranks the attribute. The ``neo`` look
+    strokes every node path with ``nodeBorder``, and the end marker's dot takes
+    that colour too, so both are redrawn in ``lineColor`` like the start dot.
+
+    >>> css = _flat_css("dark")
+    >>> ".actor { filter: none; }" in css, _PALETTES["dark"]["lineColor"] in css
+    (True, True)
+    """
+    line = _PALETTES[theme]["lineColor"]
+    return (
+        " .actor { filter: none; }"
+        f" {_STATE_END} path {{ stroke: {line}; }}"
+        f" {_STATE_END} .outer-path g path {{ fill: {line}; }}"
     )
 
 
@@ -477,22 +582,68 @@ def _puppeteer_config_file(app: Sphinx, tmpdir: pathlib.Path) -> pathlib.Path:
     return out
 
 
-def _mermaid_config(theme: str) -> dict[str, t.Any]:
+def _mermaid_config(
+    theme: str,
+    *,
+    layout: str = _DEFAULT_LAYOUT,
+    look: str = _DEFAULT_LOOK,
+) -> dict[str, t.Any]:
     """Return the mermaid ``-c`` config: base theme + furo palette + themeCSS.
 
+    ``look`` applies to every diagram type and overrides the ``neo`` that
+    mermaid 12 defaults flowchart, state, class, ER and sequence diagrams to.
+    ``layout`` applies to the diagram types in ``_LAYOUT_DIAGRAMS``; mindmaps
+    keep cose-bilkent. Both pass to mermaid unvalidated; mermaid 12 renders an
+    unknown ``look`` as ``neo`` and an unknown ``layout`` as dagre.
     ``block.padding: 0`` tiles block-beta panes contiguously; other diagram
     types ignore the ``block`` key.
 
     >>> cfg = _mermaid_config("light")
     >>> cfg["theme"], "themeVariables" in cfg, cfg["block"]["padding"]
     ('base', True, 0)
+    >>> cfg["look"], cfg["flowchart"]["layout"], "layout" in cfg
+    ('neo', 'elk', False)
+    >>> cfg = _mermaid_config("dark", layout="dagre", look="classic")
+    >>> cfg["look"], cfg["state"]["layout"]
+    ('classic', 'dagre')
+
+    ER rows stripe with palette colours in every look:
+
+    >>> variables = _mermaid_config("dark")["themeVariables"]
+    >>> variables["rowOdd"], variables["rowEven"]
+    ('#1a1c1e', '#131416')
+
+    Borders are the gp-furo hairline in every look, with no gradient or shadow;
+    the brand colour stays on ``primaryBorderColor``:
+
+    >>> variables = _mermaid_config("light")["themeVariables"]
+    >>> variables["nodeBorder"], variables["primaryBorderColor"]
+    ('#eeebee', '#0a4bff')
+    >>> variables["useGradient"], variables["dropShadow"]
+    (False, 'none')
+
+    Flowchart and state nodes keep their natural width instead of mermaid 12's
+    120px minimum:
+
+    >>> cfg = _mermaid_config("light")
+    >>> cfg["flowchart"]["minNodeWidth"], cfg["state"]["minNodeWidth"]
+    (0, 0)
     """
-    return {
+    config: dict[str, t.Any] = {
         "theme": "base",
+        "look": look,
+        **{name: {"layout": layout} for name in _LAYOUT_DIAGRAMS},
         "block": {"padding": 0},
-        "themeVariables": _PALETTES[theme],
-        "themeCSS": _theme_css(theme),
+        "themeVariables": {
+            **_PALETTES[theme],
+            **_ER_ROWS[theme],
+            **_FLAT_VARIABLES[theme],
+        },
+        "themeCSS": _theme_css(theme) + _flat_css(theme),
     }
+    for name in _MIN_WIDTH_DIAGRAMS:
+        config[name]["minNodeWidth"] = 0
+    return config
 
 
 def _render(app: Sphinx, source: str, config_json: str) -> str:
@@ -523,6 +674,9 @@ def _render(app: Sphinx, source: str, config_json: str) -> str:
             str(config_file),
             "-p",
             str(_puppeteer_config_file(app, tmpdir)),
+            # mmdc 12 embeds fonts into the SVG by default. Inlined SVGs use the
+            # page's fonts, and the embedded Font Awesome/KaTeX CSS is unscoped.
+            "--no-font-embed",
         ]
         try:
             subprocess.run(
@@ -552,7 +706,12 @@ def _render_cached(app: Sphinx, source: str, theme: str) -> str:
     pid-suffixed temp file moved into place with :meth:`pathlib.Path.replace`,
     so a parallel writer racing on the same digest never reads a torn SVG.
     """
-    config_json = json.dumps(_mermaid_config(theme), sort_keys=True)
+    config = _mermaid_config(
+        theme,
+        layout=app.config.mermaid_layout,
+        look=app.config.mermaid_look,
+    )
+    config_json = json.dumps(config, sort_keys=True)
     digest = _diagram_digest(source, theme, extra=config_json)
     cache_dir = pathlib.Path(app.confdir) / "_mermaid_cache"
     cache_file = cache_dir / f"{digest}.svg"
@@ -731,6 +890,26 @@ def setup(app: Sphinx) -> ExtensionMetadata:
     app.add_directive("mermaid", MermaidDirective)
     app.add_config_value("mermaid_cmd", "", "env")
     app.add_config_value("mermaid_puppeteer_config", "", "env")
+    app.add_config_value(
+        "mermaid_layout",
+        _DEFAULT_LAYOUT,
+        "env",
+        description=(
+            "Mermaid ``layout`` algorithm for flowchart, state, class, ER and "
+            "requirement diagrams: ``elk`` is Mermaid 12's own default, "
+            "``dagre`` is Mermaid 11's."
+        ),
+    )
+    app.add_config_value(
+        "mermaid_look",
+        _DEFAULT_LOOK,
+        "env",
+        description=(
+            "Mermaid ``look``: ``neo`` is Mermaid 12's default, drawn with "
+            "gp-furo's hairline border; ``classic`` is Mermaid 11's, "
+            "``handDrawn`` sketches shapes."
+        ),
+    )
 
     _static_dir = str(pathlib.Path(__file__).parent / "_static")
 
