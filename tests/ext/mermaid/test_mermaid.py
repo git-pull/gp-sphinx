@@ -281,6 +281,22 @@ def test_mermaid_config_er_rows_use_palette(theme: str) -> None:
     assert variables["rowOdd"] != variables["rowEven"]
 
 
+@pytest.mark.parametrize("theme", [sgm._THEME_LIGHT, sgm._THEME_DARK])
+@pytest.mark.parametrize("look", ["classic", "neo"])
+def test_mermaid_config_is_flat_with_hairline_borders(theme: str, look: str) -> None:
+    """Every look draws flat hairline borders and a visible state end marker."""
+    cfg = sgm._mermaid_config(theme, look=look)
+    variables = cfg["themeVariables"]
+    palette = sgm._PALETTES[theme]
+    assert variables["nodeBorder"] == sgm._HAIRLINE[theme]
+    assert variables["primaryBorderColor"] == palette["primaryBorderColor"]
+    assert variables["useGradient"] is False
+    assert variables["dropShadow"] == "none"
+    # The end marker's dot and ring are redrawn in lineColor, as the start dot is.
+    end_rule = f"{sgm._STATE_END} path {{ stroke: {palette['lineColor']}; }}"
+    assert end_rule in cfg["themeCSS"]
+
+
 def test_render_cache_keys_on_layout_and_look(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: pathlib.Path,

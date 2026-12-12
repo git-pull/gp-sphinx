@@ -119,6 +119,14 @@ def test_palette_matches_gp_furo_tokens(theme: str, case: PaletteSyncCase) -> No
     )
 
 
+@pytest.mark.parametrize("theme", [sgm._THEME_LIGHT, sgm._THEME_DARK])
+def test_hairline_and_lifeline_match_gp_furo_tokens(theme: str) -> None:
+    """Border and lifeline colours equal the gp-furo tokens they copy."""
+    tokens = _load_tokens(_THEME_TOKEN_FILES[theme])
+    assert sgm._HAIRLINE[theme] == tokens["--color-background-border"]
+    assert sgm._LIFELINE[theme] == tokens["--color-foreground-border"]
+
+
 def test_every_palette_colour_is_covered() -> None:
     """Each non-font palette key has a sync case, so new keys can't drift."""
     covered = {case.palette_key for case in _PALETTE_SYNC_CASES}

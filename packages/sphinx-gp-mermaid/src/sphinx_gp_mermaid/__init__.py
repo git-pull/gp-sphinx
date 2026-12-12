@@ -165,6 +165,51 @@ _ER_ROWS: dict[str, dict[str, str]] = {
     },
 }
 
+#: Node, cluster and actor border: gp-furo's table hairline, the
+#: ``--color-background-border`` token in gp-furo-tokens.
+_HAIRLINE: dict[str, str] = {
+    _THEME_LIGHT: "#eeebee",
+    _THEME_DARK: "#303335",
+}
+
+#: Sequence-diagram lifelines: ``--color-foreground-border`` in gp-furo-tokens.
+#: ``actorLineColor`` derives from ``actorBorder``, so on the hairline a lifeline
+#: would vanish.
+_LIFELINE: dict[str, str] = {
+    _THEME_LIGHT: "#878787",
+    _THEME_DARK: "#666666",
+}
+
+#: ``themeVariables`` merged over ``_PALETTES`` in every look. The ``base`` theme
+#: derives node, cluster, actor, requirement and person borders from the brand
+#: ``primaryBorderColor``; these draw ``_HAIRLINE`` instead, flat: no gradient or
+#: shadow, and gp-furo's 0.2rem corner radius (3.2px). ``useGradient``,
+#: ``dropShadow`` and ``radius`` only reach the ``neo`` look. ``primaryBorderColor``
+#: stays the brand colour: gantt bars, quadrant borders and gitGraph tags derive
+#: from it and need the contrast.
+_FLAT_VARIABLES: dict[str, dict[str, t.Any]] = {
+    theme: {
+        "nodeBorder": hairline,
+        "clusterBorder": hairline,
+        "actorBorder": hairline,
+        "requirementBorderColor": hairline,
+        "personBorder": hairline,
+        "actorLineColor": _LIFELINE[theme],
+        "useGradient": False,
+        "dropShadow": "none",
+        "radius": 3.2,
+    }
+    for theme, hairline in _HAIRLINE.items()
+}
+
+#: Matches the state-diagram end marker, which has no class of its own. Depends
+#: on mermaid 12.4.1: ``stateEnd.ts`` (``rendering-util/rendering-elements/
+#: shapes``) draws its ring from ``lineColor`` and its dot from ``stateBorder``
+#: or ``nodeBorder``, and the node id is ``<svg id>-state-<state>_end-<n>``.
+#: ``stateBorder`` also strokes state boxes and frames, so a variable cannot
+#: set the dot without undoing the hairline there.
+_STATE_END = '.node[id*="-state-"][id*="_end-"]'
+
 #: Monospace stack matching gp-furo's ``--font-stack--monospace``.
 _MONO_STACK = "'SFMono-Regular', Menlo, Consolas, Monaco, 'Liberation Mono', monospace"
 
@@ -207,6 +252,26 @@ def _theme_css(theme: str) -> str:
         " border-radius: 4px !important;"
         " white-space: normal !important;"
         " }"
+    )
+
+
+def _flat_css(theme: str) -> str:
+    """Return CSS that keeps diagrams flat and the state end marker visible.
+
+    Sequence actors carry a hard-coded ``filter`` attribute that ``dropShadow``
+    does not reach; a CSS ``filter`` outranks the attribute. The ``neo`` look
+    strokes every node path with ``nodeBorder``, and the end marker's dot takes
+    that colour too, so both are redrawn in ``lineColor`` like the start dot.
+
+    >>> css = _flat_css("dark")
+    >>> ".actor { filter: none; }" in css, _PALETTES["dark"]["lineColor"] in css
+    (True, True)
+    """
+    line = _PALETTES[theme]["lineColor"]
+    return (
+        " .actor { filter: none; }"
+        f" {_STATE_END} path {{ stroke: {line}; }}"
+        f" {_STATE_END} .outer-path g path {{ fill: {line}; }}"
     )
 
 
@@ -544,14 +609,27 @@ def _mermaid_config(
     >>> variables = _mermaid_config("dark")["themeVariables"]
     >>> variables["rowOdd"], variables["rowEven"]
     ('#1a1c1e', '#131416')
+
+    Borders are the gp-furo hairline in every look, with no gradient or shadow;
+    the brand colour stays on ``primaryBorderColor``:
+
+    >>> variables = _mermaid_config("light")["themeVariables"]
+    >>> variables["nodeBorder"], variables["primaryBorderColor"]
+    ('#eeebee', '#0a4bff')
+    >>> variables["useGradient"], variables["dropShadow"]
+    (False, 'none')
     """
     return {
         "theme": "base",
         "look": look,
         **{name: {"layout": layout} for name in _LAYOUT_DIAGRAMS},
         "block": {"padding": 0},
-        "themeVariables": {**_PALETTES[theme], **_ER_ROWS[theme]},
-        "themeCSS": _theme_css(theme),
+        "themeVariables": {
+            **_PALETTES[theme],
+            **_ER_ROWS[theme],
+            **_FLAT_VARIABLES[theme],
+        },
+        "themeCSS": _theme_css(theme) + _flat_css(theme),
     }
 
 
