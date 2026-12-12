@@ -151,6 +151,20 @@ _PALETTES: dict[str, dict[str, str]] = {
     },
 }
 
+#: ER attribute-row stripes, drawn from the palette. mermaid derives
+#: ``rowOdd``/``rowEven`` from ``darkMode``, which the ``base`` theme leaves
+#: unset, so the dark variant would otherwise get near-white rows.
+_ER_ROWS: dict[str, dict[str, str]] = {
+    _THEME_LIGHT: {
+        "rowOdd": _PALETTES[_THEME_LIGHT]["background"],
+        "rowEven": _PALETTES[_THEME_LIGHT]["primaryColor"],
+    },
+    _THEME_DARK: {
+        "rowOdd": _PALETTES[_THEME_DARK]["primaryColor"],
+        "rowEven": _PALETTES[_THEME_DARK]["background"],
+    },
+}
+
 #: Monospace stack matching gp-furo's ``--font-stack--monospace``.
 _MONO_STACK = "'SFMono-Regular', Menlo, Consolas, Monaco, 'Liberation Mono', monospace"
 
@@ -524,13 +538,19 @@ def _mermaid_config(
     >>> cfg = _mermaid_config("dark", layout="elk", look="neo")
     >>> cfg["look"], cfg["state"]["layout"]
     ('neo', 'elk')
+
+    ER rows stripe with palette colours in every look:
+
+    >>> variables = _mermaid_config("dark")["themeVariables"]
+    >>> variables["rowOdd"], variables["rowEven"]
+    ('#1a1c1e', '#131416')
     """
     return {
         "theme": "base",
         "look": look,
         **{name: {"layout": layout} for name in _LAYOUT_DIAGRAMS},
         "block": {"padding": 0},
-        "themeVariables": _PALETTES[theme],
+        "themeVariables": {**_PALETTES[theme], **_ER_ROWS[theme]},
         "themeCSS": _theme_css(theme),
     }
 

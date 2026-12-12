@@ -271,6 +271,16 @@ def test_mermaid_config_layout_and_look(case: MermaidConfigCase) -> None:
     assert "mindmap" not in cfg
 
 
+@pytest.mark.parametrize("theme", [sgm._THEME_LIGHT, sgm._THEME_DARK])
+def test_mermaid_config_er_rows_use_palette(theme: str) -> None:
+    """ER row stripes are palette colours, not mermaid's light-only defaults."""
+    palette = sgm._PALETTES[theme]
+    variables = sgm._mermaid_config(theme)["themeVariables"]
+    assert variables["rowOdd"] in palette.values()
+    assert variables["rowEven"] in palette.values()
+    assert variables["rowOdd"] != variables["rowEven"]
+
+
 def test_render_cache_keys_on_layout_and_look(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: pathlib.Path,
