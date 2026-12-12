@@ -47,10 +47,25 @@ def test_full_view_keeps_the_diagram_and_returns_focus(
 ) -> None:
     """Read a wide figure, fit it after rotation, and return to the article."""
     page.set_viewport_size({"width": 390, "height": 844})
+    # A path-only cache still has the stylesheet from before Full view.
+    page.route(
+        "**/_static/css/sphinx_gp_mermaid.css*",
+        lambda route: route.fulfill(content_type="text/css", body=""),
+    )
     page.goto(f"{http_server_url}/packages/sphinx-gp-mermaid/examples/")
     figure = page.locator("figure").filter(has=page.get_by_role("img", name="Timeline"))
     trigger = figure.get_by_role("button", name="Full view")
     assert trigger.count() == 1
+    assert trigger.evaluate(
+        """button => {
+            const icon = button.querySelector('svg').getBoundingClientRect();
+            const text = document.createRange();
+            text.selectNodeContents(button.lastChild);
+            const label = text.getBoundingClientRect();
+            return icon.right < label.left &&
+                icon.top < label.bottom && label.top < icon.bottom;
+        }""",
+    )
     trigger.focus()
     trigger.press("Enter")
     dialog = page.get_by_role("dialog", name="Timeline")

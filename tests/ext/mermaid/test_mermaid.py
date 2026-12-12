@@ -663,13 +663,11 @@ def test_render_cache_is_idempotent(
 
 
 def test_setup_registers_components() -> None:
-    """``setup`` registers the directive, config, assets, and hooks."""
+    """``setup`` registers the directive, config, and hooks."""
     recorded: dict[str, list[t.Any]] = {
         "nodes": [],
         "directives": [],
         "config": [],
-        "css": [],
-        "js": [],
         "connect": [],
     }
     defaults: dict[str, object] = {}
@@ -689,12 +687,6 @@ def test_setup_registers_components() -> None:
         recorded["config"].append(name)
         defaults[name] = default
 
-    def add_css_file(name: str, **kwargs: object) -> None:
-        recorded["css"].append(name)
-
-    def add_js_file(name: str, **kwargs: object) -> None:
-        recorded["js"].append((name, kwargs))
-
     def connect(event: str, callback: t.Callable[..., object]) -> int:
         recorded["connect"].append((event, callback))
         return 0
@@ -703,8 +695,6 @@ def test_setup_registers_components() -> None:
         add_node=add_node,
         add_directive=add_directive,
         add_config_value=add_config_value,
-        add_css_file=add_css_file,
-        add_js_file=add_js_file,
         connect=connect,
     )
     meta = sgm.setup(t.cast("t.Any", app))
@@ -717,8 +707,6 @@ def test_setup_registers_components() -> None:
     assert "mermaid_puppeteer_config" in recorded["config"]
     assert defaults["mermaid_layout"] == "elk"
     assert defaults["mermaid_look"] == "neo"
-    assert "css/sphinx_gp_mermaid.css" in recorded["css"]
-    assert ("js/sphinx_gp_mermaid.js", {"loading_method": "defer"}) in recorded["js"]
     assert [event for event, _ in recorded["connect"]] == [
         "config-inited",
         "builder-inited",
@@ -733,22 +721,27 @@ def _connected_hooks() -> dict[str, t.Callable[..., None]]:
         add_node=lambda *a, **kw: None,
         add_directive=lambda *a, **kw: None,
         add_config_value=lambda *a, **kw: None,
-        add_css_file=lambda *a, **kw: None,
-        add_js_file=lambda *a, **kw: None,
         connect=lambda event, callback: hooks.setdefault(event, callback),
     )
     sgm.setup(t.cast("t.Any", app))
     return hooks
 
 
-def test_static_path_hook_is_idempotent() -> None:
-    """The ``builder-inited`` hook appends the package static dir exactly once."""
+def test_static_path_hook_is_idempotent(tmp_path: pathlib.Path) -> None:
+    """HTML builds publish the viewer and register the legacy paths once."""
     hooks = _connected_hooks()
 
     static_paths: list[str] = []
     fake_app = types.SimpleNamespace(
+        builder=types.SimpleNamespace(format="text"),
+        outdir=tmp_path,
         config=types.SimpleNamespace(html_static_path=static_paths),
     )
+    hooks["builder-inited"](fake_app)
+    assert not (tmp_path / "_static").exists()
+    assert static_paths == []
+
+    fake_app.builder.format = "html"
     hooks["builder-inited"](fake_app)
     hooks["builder-inited"](fake_app)
 
@@ -756,12 +749,22 @@ def test_static_path_hook_is_idempotent() -> None:
     assert static_paths == [expected]
 
 
-def test_cache_dir_exclusion_hook_is_idempotent() -> None:
-    """The ``config-inited`` hook excludes the cache dir exactly once."""
+def test_mermaid_config_is_idempotent() -> None:
+    """Include viewer paths in the HTML config without duplicating user assets."""
     hooks = _connected_hooks()
 
-    config = types.SimpleNamespace(exclude_patterns=["_build"])
+    config = types.SimpleNamespace(
+        exclude_patterns=["_build"],
+        html_css_files=("local.css",),
+        html_js_files=["local.js"],
+    )
     hooks["config-inited"](types.SimpleNamespace(), config)
     hooks["config-inited"](types.SimpleNamespace(), config)
 
     assert config.exclude_patterns == ["_build", "_mermaid_cache"]
+    local_css, (css, _) = config.html_css_files
+    local_js, (js, attrs) = config.html_js_files
+    assert (local_css, local_js) == ("local.css", "local.js")
+    assert css.endswith("/css/sphinx_gp_mermaid.css")
+    assert js.endswith("/js/sphinx_gp_mermaid.js")
+    assert attrs["defer"] == "defer"

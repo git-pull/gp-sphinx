@@ -9,6 +9,7 @@ actually reached the subprocess — without node, puppeteer, or Chrome.
 
 from __future__ import annotations
 
+import hashlib
 import re
 import textwrap
 import typing as t
@@ -192,10 +193,16 @@ def test_viewer_assets_ship_with_the_package(
     mermaid_html_build: SharedSphinxResult,
     mermaid_html: str,
 ) -> None:
-    """Standalone themes get both the inline styles and the viewer script."""
-    for asset in ("css/sphinx_gp_mermaid.css", "js/sphinx_gp_mermaid.js"):
-        assert asset in mermaid_html
-        assert (mermaid_html_build.outdir / "_static" / asset).is_file()
+    """Caches that ignore query strings still fetch a matching CSS/JS pair."""
+    static = mermaid_html_build.outdir / "_static"
+    assets = ("css/sphinx_gp_mermaid.css", "js/sphinx_gp_mermaid.js")
+    # Pages cached before the upgrade still reference the original paths.
+    css, js = ((static / asset).read_bytes() for asset in assets)
+    digest = hashlib.sha256(css + b"\0" + js).hexdigest()[:12]
+    for asset in assets:
+        path = f"mermaid-{digest}/{asset}"
+        assert f"_static/{path}" in mermaid_html
+        assert (static / path).read_bytes() == (static / asset).read_bytes()
 
 
 def test_cache_dir_is_excluded_and_populated(
