@@ -48,7 +48,7 @@ __all__ = [
 
 logging.getLogger(__name__).addHandler(logging.NullHandler())
 
-_EXTENSION_VERSION = "0.1.0a40"
+_EXTENSION_VERSION = "0.1.0a41"
 
 
 def setup(app: Sphinx) -> dict[str, t.Any]:

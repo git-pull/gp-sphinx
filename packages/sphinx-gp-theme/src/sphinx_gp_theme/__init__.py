@@ -23,7 +23,7 @@ import typing as t
 if t.TYPE_CHECKING:
     from sphinx.application import Sphinx
 
-__version__ = "0.1.0a40"
+__version__ = "0.1.0a41"
 
 
 def get_theme_path() -> pathlib.Path:

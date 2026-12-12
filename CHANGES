@@ -14,9 +14,16 @@ $ pip install --user --upgrade --pre gp-sphinx
 $ uv add gp-sphinx --prerelease allow
 ```
 
-## gp-sphinx 0.1.0a41 (unreleased)
+## gp-sphinx 0.1.0a42 (unreleased)
 
 <!-- To maintainers and contributors: Please add notes for the forthcoming version below -->
+
+## gp-sphinx 0.1.0a41 (2026-12-12)
+
+gp-sphinx 0.1.0a41 lets readers pan and zoom through Mermaid diagrams
+with touch, a mouse, or the keyboard. Rebuild your docs to add the viewer
+to existing diagrams. Readers can still scroll through wide diagrams
+without JavaScript.
 
 ### What's new
 
