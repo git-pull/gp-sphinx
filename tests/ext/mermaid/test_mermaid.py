@@ -663,12 +663,13 @@ def test_render_cache_is_idempotent(
 
 
 def test_setup_registers_components() -> None:
-    """``setup`` registers the node, directive, config values, css, and hooks."""
+    """``setup`` registers the directive, config, assets, and hooks."""
     recorded: dict[str, list[t.Any]] = {
         "nodes": [],
         "directives": [],
         "config": [],
         "css": [],
+        "js": [],
         "connect": [],
     }
     defaults: dict[str, object] = {}
@@ -691,6 +692,9 @@ def test_setup_registers_components() -> None:
     def add_css_file(name: str, **kwargs: object) -> None:
         recorded["css"].append(name)
 
+    def add_js_file(name: str, **kwargs: object) -> None:
+        recorded["js"].append((name, kwargs))
+
     def connect(event: str, callback: t.Callable[..., object]) -> int:
         recorded["connect"].append((event, callback))
         return 0
@@ -700,6 +704,7 @@ def test_setup_registers_components() -> None:
         add_directive=add_directive,
         add_config_value=add_config_value,
         add_css_file=add_css_file,
+        add_js_file=add_js_file,
         connect=connect,
     )
     meta = sgm.setup(t.cast("t.Any", app))
@@ -713,6 +718,7 @@ def test_setup_registers_components() -> None:
     assert defaults["mermaid_layout"] == "elk"
     assert defaults["mermaid_look"] == "neo"
     assert "css/sphinx_gp_mermaid.css" in recorded["css"]
+    assert ("js/sphinx_gp_mermaid.js", {"loading_method": "defer"}) in recorded["js"]
     assert [event for event, _ in recorded["connect"]] == [
         "config-inited",
         "builder-inited",
@@ -728,6 +734,7 @@ def _connected_hooks() -> dict[str, t.Callable[..., None]]:
         add_directive=lambda *a, **kw: None,
         add_config_value=lambda *a, **kw: None,
         add_css_file=lambda *a, **kw: None,
+        add_js_file=lambda *a, **kw: None,
         connect=lambda event, callback: hooks.setdefault(event, callback),
     )
     sgm.setup(t.cast("t.Any", app))

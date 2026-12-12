@@ -2,8 +2,8 @@
 
 Build-time Mermaid diagrams for Sphinx. Fenced `mermaid` blocks render to
 inline `<svg>` during the build via `mmdc`
-([@mermaid-js/mermaid-cli](https://github.com/mermaid-js/mermaid-cli)):
-no client-side mermaid runtime, no asynchronous pop-in, no layout shift.
+([@mermaid-js/mermaid-cli](https://github.com/mermaid-js/mermaid-cli)).
+The browser needs no Mermaid runtime.
 
 Each diagram is rendered twice — a light and a dark variant — and both are
 inlined, toggled by CSS on `body[data-theme]`. Diagrams paint with the page,
@@ -46,9 +46,13 @@ flowchart LR
 :::
 ````
 
-`fit` is the default responsive policy: the rendered SVG scales down to the
-content column. Use `:responsive: preserve` when a dense diagram should keep
-its intrinsic width and scroll horizontally instead of shrinking labels.
+`fit` scales diagrams to the content column by default. On small screens,
+wide diagrams scroll sideways to keep labels readable. Use
+`:responsive: preserve` to keep the original SVG width on every screen.
+
+Select **Full view** to fit the whole diagram, pan, or zoom with buttons,
+the keyboard, or touch. The extension bundles the viewer script. Without
+JavaScript, you can still read and scroll the inline diagram.
 
 ## Renderer toolchain
 

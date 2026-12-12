@@ -4,12 +4,12 @@
 
 ## Author a diagram
 
-Write a diagram in a MyST fence — it renders to inline SVG at build time, so it paints with the page and needs no client-side script:
+Write a diagram in a MyST fence. Describe the relationships in `:alt:` so readers can follow the diagram without seeing it.
 
 ```markdown
 :::{mermaid}
 :caption: How a request flows.
-:alt: browser request through the CDN to the origin
+:alt: The browser sends a request to the CDN, which forwards it to the origin.
 :name: request-flow
 :responsive: fit
 
@@ -24,12 +24,12 @@ See {ref}`sphinx-gp-mermaid-reference` for the full option and config list.
 
 ## Choose the responsive policy
 
-Every rendered diagram sits in a scrollable figure. The `:responsive:` option decides what the SVG itself does inside that figure:
+The `:responsive:` option controls the inline diagram.
 
-- `fit` is the default. It keeps the SVG's build-time aspect ratio but lets the browser scale the diagram down to the content column.
-- `preserve` keeps the SVG at its intrinsic Mermaid-rendered width. If the diagram is wider than the column, the figure scrolls horizontally.
+- `fit` (default) scales the diagram to the column. On small screens, a wide diagram starts in the middle and scrolls sideways when shrinking it would make labels hard to read.
+- `preserve` keeps the original SVG width at every screen size. A wide diagram starts at the left edge.
 
-Use `fit` for diagrams that remain readable when scaled: small flows, state diagrams, and short sequence diagrams. Use `preserve` for diagrams where scale-down would make labels unreadable, such as dense architecture maps or compatibility matrices.
+Use `preserve` for a dense diagram you want to scroll at its original size even on a desktop.
 
 ```markdown
 :::{mermaid}
@@ -45,7 +45,23 @@ flowchart LR
 :::
 ```
 
-`fit` and `preserve` do not rewrite the Mermaid graph. If a wide `flowchart LR` turns into a hard-to-read strip on phones, split it into smaller diagrams or use a top-to-bottom layout. Reach for `preserve` when the wide view is the useful artifact.
+## Read a wide diagram
+
+Swipe sideways on the diagram or focus it and use the left and right arrow keys. A faded edge marks more content. Vertical swipes still scroll the article.
+
+Tap a branch to open it in **Full view**, or use the button beside the caption. Try the {ref}`diagram gallery <sphinx-gp-mermaid-examples>`.
+
+| Action | Controls | Keyboard |
+| --- | --- | --- |
+| Show the whole diagram, including after rotation | **Fit** | `0` |
+| Return to the original scale | **Actual size** | `1` |
+| Zoom | **+** or **−**, the mouse wheel, or a two-finger pinch | `+` or `-` |
+| Pan | Arrow buttons, drag, or tap the overview when visible | Arrow keys |
+| Return to the article | **Close diagram** | `Esc` |
+
+Double-tap to switch between the whole diagram and a closer view. Two fingers can pan and zoom together. A third finger has no separate command. Switching away from the window cancels the gesture. Closing the viewer returns focus to **Full view**.
+
+The extension bundles the viewer script. Without JavaScript the inline diagram still follows the page theme, and wide diagrams scroll at their original width on small screens.
 
 ## Choose the layout and look
 
