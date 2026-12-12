@@ -44,7 +44,7 @@ __all__ = [
 if t.TYPE_CHECKING:
     from sphinx.application import Sphinx
 
-__version__ = "0.1.0a39"
+__version__ = "0.1.0a40"
 
 
 class SetupDict(t.TypedDict):

@@ -1,6 +1,6 @@
 [project]
 name = "gp-sphinx"
-version = "0.1.0a39"
+version = "0.1.0a40"
 description = "Shared Sphinx documentation platform for git-pull projects"
 requires-python = ">=3.11,<4.0"
 authors = [
@@ -25,16 +25,16 @@ readme = "README.md"
 keywords = ["sphinx", "documentation", "configuration"]
 dependencies = [
   "sphinx>=8.1,<9",
-  "sphinx-gp-theme==0.1.0a39",
-  "sphinx-fonts==0.1.0a39",
+  "sphinx-gp-theme==0.1.0a40",
+  "sphinx-fonts==0.1.0a40",
   "myst-parser",
   "docutils",
-  "sphinx-autodoc-typehints-gp==0.1.0a39",
+  "sphinx-autodoc-typehints-gp==0.1.0a40",
   "sphinx-inline-tabs",
   "sphinx-copybutton",
-  "sphinx-gp-opengraph==0.1.0a39",
-  "sphinx-gp-sitemap==0.1.0a39",
-  "sphinx-gp-llms==0.1.0a39",
+  "sphinx-gp-opengraph==0.1.0a40",
+  "sphinx-gp-sitemap==0.1.0a40",
+  "sphinx-gp-llms==0.1.0a40",
   "sphinxext-rediraffe",
   "sphinx-design",
   "linkify-it-py",
@@ -43,7 +43,7 @@ dependencies = [
 
 [project.optional-dependencies]
 argparse = [
-  "sphinx-autodoc-argparse==0.1.0a39",
+  "sphinx-autodoc-argparse==0.1.0a40",
 ]
 
 [project.urls]

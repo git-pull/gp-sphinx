@@ -14,9 +14,18 @@ $ pip install --user --upgrade --pre gp-sphinx
 $ uv add gp-sphinx --prerelease allow
 ```
 
-## gp-sphinx 0.1.0a40 (unreleased)
+## gp-sphinx 0.1.0a41 (unreleased)
 
 <!-- To maintainers and contributors: Please add notes for the forthcoming version below -->
+
+## gp-sphinx 0.1.0a40 (2026-12-12)
+
+gp-sphinx 0.1.0a40 requires Python 3.11 and moves `sphinx-gp-mermaid` to
+mermaid-cli 12. Diagrams render with Mermaid's ELK layout and `neo` look,
+outlined in gp-furo's table hairline, and dark ER diagrams have readable
+attribute rows; {confval}`mermaid_layout` and {confval}`mermaid_look`
+return to dagre and classic. Install `@mermaid-js/mermaid-cli` 12 on
+Node.js 22.13 or newer in the docs toolchain before upgrading.
 
 ### Breaking changes
 
