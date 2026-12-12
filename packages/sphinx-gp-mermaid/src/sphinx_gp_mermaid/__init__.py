@@ -105,6 +105,10 @@ _DEFAULT_LOOK = "classic"
 #: cose-bilkent layout, which ELK cannot render.
 _LAYOUT_DIAGRAMS = ("class", "er", "flowchart", "requirement", "state")
 
+#: Diagram types whose nodes mermaid 12.4.1 widens to ``minNodeWidth`` (default
+#: 120); 0 keeps short labels at their natural width, as in mermaid 11.
+_MIN_WIDTH_DIAGRAMS = ("flowchart", "state")
+
 #: Logical names for the two inlined variants (cache key, SVG id, CSS class).
 _THEME_LIGHT = "light"
 _THEME_DARK = "dark"
@@ -618,8 +622,15 @@ def _mermaid_config(
     ('#eeebee', '#0a4bff')
     >>> variables["useGradient"], variables["dropShadow"]
     (False, 'none')
+
+    Flowchart and state nodes keep their natural width instead of mermaid 12's
+    120px minimum:
+
+    >>> cfg = _mermaid_config("light")
+    >>> cfg["flowchart"]["minNodeWidth"], cfg["state"]["minNodeWidth"]
+    (0, 0)
     """
-    return {
+    config: dict[str, t.Any] = {
         "theme": "base",
         "look": look,
         **{name: {"layout": layout} for name in _LAYOUT_DIAGRAMS},
@@ -631,6 +642,9 @@ def _mermaid_config(
         },
         "themeCSS": _theme_css(theme) + _flat_css(theme),
     }
+    for name in _MIN_WIDTH_DIAGRAMS:
+        config[name]["minNodeWidth"] = 0
+    return config
 
 
 def _render(app: Sphinx, source: str, config_json: str) -> str:

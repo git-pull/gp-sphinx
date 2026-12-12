@@ -264,7 +264,7 @@ def test_mermaid_config_layout_and_look(case: MermaidConfigCase) -> None:
     cfg = sgm._mermaid_config("light", **case.kwargs)
     assert cfg["look"] == case.expect_look
     for diagram in sgm._LAYOUT_DIAGRAMS:
-        assert cfg[diagram] == {"layout": case.expect_layout}
+        assert cfg[diagram]["layout"] == case.expect_layout
     # A top-level layout would override mindmap's cose-bilkent, which ELK cannot
     # render, so layout is set per diagram type only.
     assert "layout" not in cfg
@@ -295,6 +295,13 @@ def test_mermaid_config_is_flat_with_hairline_borders(theme: str, look: str) -> 
     # The end marker's dot and ring are redrawn in lineColor, as the start dot is.
     end_rule = f"{sgm._STATE_END} path {{ stroke: {palette['lineColor']}; }}"
     assert end_rule in cfg["themeCSS"]
+
+
+def test_mermaid_config_drops_minimum_node_width() -> None:
+    """Flowchart and state nodes keep natural width, as in mermaid 11."""
+    cfg = sgm._mermaid_config("light")
+    for diagram in sgm._MIN_WIDTH_DIAGRAMS:
+        assert cfg[diagram]["minNodeWidth"] == 0
 
 
 def test_render_cache_keys_on_layout_and_look(
