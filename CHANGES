@@ -29,7 +29,41 @@ workspace now requires Python 3.11 or newer. (#84)
 requires-python = ">=3.11"
 ```
 
+#### `sphinx-gp-mermaid`: Rendering requires mermaid-cli 12
+
+`sphinx-gp-mermaid` renders with `@mermaid-js/mermaid-cli` 12 or newer,
+which needs Node.js 22.13 or newer. With mermaid-cli 11 installed, every
+render fails and the diagram falls back to its source text with a
+warning. The first build after upgrading re-renders every cached diagram.
+Install the new renderer in the docs toolchain: (#90)
+
+```console
+$ pnpm add -D @mermaid-js/mermaid-cli@^12
+```
+
+### What's new
+
+#### `sphinx-gp-mermaid`: ELK layout and `neo` look by default
+
+Diagrams render with Mermaid's ELK layout and `neo` look, outlined in
+gp-furo's table hairline: flat, with no gradient or shadow. Flowchart and
+state nodes keep their natural width. {confval}`mermaid_layout` and
+{confval}`mermaid_look` choose the layout and look; set them to
+`"dagre"` and `"classic"` for Mermaid's earlier defaults, drawn with the
+same hairline border. Mindmaps keep their own layout either way. (#90)
+
+```python
+mermaid_layout = "dagre"
+mermaid_look = "classic"
+```
+
 ### Fixes
+
+#### `sphinx-gp-mermaid`: Dark ER diagrams have readable attribute rows
+
+Attribute rows in dark ER diagrams alternated near-white backgrounds under
+light text, so attribute names and types were unreadable. They now
+stripe with the dark palette. (#90)
 
 #### `sphinx-vite-builder`: Load the Hatchling hook with newer Hatchling
 
