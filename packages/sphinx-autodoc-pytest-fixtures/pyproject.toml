@@ -1,6 +1,6 @@
 [project]
 name = "sphinx-autodoc-pytest-fixtures"
-version = "0.1.0a41"
+version = "0.1.0a42"
 description = "Sphinx extension for documenting pytest fixtures as first-class objects"
 requires-python = ">=3.11,<4.0"
 authors = [
@@ -29,9 +29,9 @@ keywords = ["sphinx", "pytest", "fixtures", "documentation", "autodoc"]
 dependencies = [
   "sphinx>=8.1",
   "pytest",
-  "sphinx-ux-badges==0.1.0a41",
-  "sphinx-ux-autodoc-layout==0.1.0a41",
-  "sphinx-autodoc-typehints-gp==0.1.0a41",
+  "sphinx-ux-badges==0.1.0a42",
+  "sphinx-ux-autodoc-layout==0.1.0a42",
+  "sphinx-autodoc-typehints-gp==0.1.0a42",
 ]
 
 [project.urls]

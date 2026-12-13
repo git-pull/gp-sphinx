@@ -877,7 +877,7 @@ server = [
 
 [[package]]
 name = "gp-furo-theme"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/gp-furo-theme" }
 dependencies = [
     { name = "accessible-pygments" },
@@ -911,7 +911,7 @@ wheels = [
 
 [[package]]
 name = "gp-sphinx"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/gp-sphinx" }
 dependencies = [
     { name = "docutils" },
@@ -959,7 +959,7 @@ provides-extras = ["argparse"]
 
 [[package]]
 name = "gp-sphinx-workspace"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "." }
 dependencies = [
     { name = "gp-sphinx" },
@@ -2663,7 +2663,7 @@ wheels = [
 
 [[package]]
 name = "sphinx-autodoc-api-style"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-autodoc-api-style" }
 dependencies = [
     { name = "sphinx" },
@@ -2680,7 +2680,7 @@ requires-dist = [
 
 [[package]]
 name = "sphinx-autodoc-argparse"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-autodoc-argparse" }
 dependencies = [
     { name = "docutils" },
@@ -2697,7 +2697,7 @@ requires-dist = [
 
 [[package]]
 name = "sphinx-autodoc-docutils"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-autodoc-docutils" }
 dependencies = [
     { name = "sphinx" },
@@ -2716,7 +2716,7 @@ requires-dist = [
 
 [[package]]
 name = "sphinx-autodoc-fastmcp"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-autodoc-fastmcp" }
 dependencies = [
     { name = "sphinx" },
@@ -2735,7 +2735,7 @@ requires-dist = [
 
 [[package]]
 name = "sphinx-autodoc-pytest-fixtures"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-autodoc-pytest-fixtures" }
 dependencies = [
     { name = "pytest" },
@@ -2756,7 +2756,7 @@ requires-dist = [
 
 [[package]]
 name = "sphinx-autodoc-sphinx"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-autodoc-sphinx" }
 dependencies = [
     { name = "sphinx" },
@@ -2775,7 +2775,7 @@ requires-dist = [
 
 [[package]]
 name = "sphinx-autodoc-typehints-gp"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-autodoc-typehints-gp" }
 dependencies = [
     { name = "sphinx" },
@@ -2822,7 +2822,7 @@ wheels = [
 
 [[package]]
 name = "sphinx-fonts"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-fonts" }
 dependencies = [
     { name = "sphinx" },
@@ -2833,7 +2833,7 @@ requires-dist = [{ name = "sphinx", specifier = ">=8.1" }]
 
 [[package]]
 name = "sphinx-gp-highlighting"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-gp-highlighting" }
 dependencies = [
     { name = "docutils" },
@@ -2850,7 +2850,7 @@ requires-dist = [
 
 [[package]]
 name = "sphinx-gp-llms"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-gp-llms" }
 dependencies = [
     { name = "sphinx" },
@@ -2861,7 +2861,7 @@ requires-dist = [{ name = "sphinx", specifier = ">=8.1" }]
 
 [[package]]
 name = "sphinx-gp-mermaid"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-gp-mermaid" }
 dependencies = [
     { name = "sphinx" },
@@ -2872,7 +2872,7 @@ requires-dist = [{ name = "sphinx", specifier = ">=8.1" }]
 
 [[package]]
 name = "sphinx-gp-opengraph"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-gp-opengraph" }
 dependencies = [
     { name = "sphinx" },
@@ -2883,7 +2883,7 @@ requires-dist = [{ name = "sphinx", specifier = ">=8.1" }]
 
 [[package]]
 name = "sphinx-gp-sitemap"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-gp-sitemap" }
 dependencies = [
     { name = "sphinx" },
@@ -2894,7 +2894,7 @@ requires-dist = [{ name = "sphinx", specifier = ">=8.1" }]
 
 [[package]]
 name = "sphinx-gp-theme"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-gp-theme" }
 dependencies = [
     { name = "gp-furo-theme" },
@@ -2921,7 +2921,7 @@ wheels = [
 
 [[package]]
 name = "sphinx-ux-autodoc-layout"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-ux-autodoc-layout" }
 dependencies = [
     { name = "sphinx" },
@@ -2932,7 +2932,7 @@ requires-dist = [{ name = "sphinx", specifier = ">=8.1" }]
 
 [[package]]
 name = "sphinx-ux-badges"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-ux-badges" }
 dependencies = [
     { name = "sphinx" },
@@ -2943,7 +2943,7 @@ requires-dist = [{ name = "sphinx", specifier = ">=8.1" }]
 
 [[package]]
 name = "sphinx-vite-builder"
-version = "0.1.0a41"
+version = "0.1.0a42"
 source = { editable = "packages/sphinx-vite-builder" }
 dependencies = [
     { name = "sphinx" },

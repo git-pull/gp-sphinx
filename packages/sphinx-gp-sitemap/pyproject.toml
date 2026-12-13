@@ -1,6 +1,6 @@
 [project]
 name = "sphinx-gp-sitemap"
-version = "0.1.0a41"
+version = "0.1.0a42"
 description = "Sitemap generator for Sphinx — Sphinx 8.1+ idioms, parallel-build safe"
 requires-python = ">=3.11,<4.0"
 authors = [

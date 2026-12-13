@@ -1,6 +1,6 @@
 [project]
 name = "gp-sphinx-workspace"
-version = "0.1.0a41"
+version = "0.1.0a42"
 description = "Workspace root for gp-sphinx packages"
 requires-python = ">=3.11,<4.0"
 authors = [
@@ -9,7 +9,7 @@ authors = [
 license = { text = "MIT" }
 readme = "README.md"
 dependencies = [
-  "gp-sphinx==0.1.0a41",
+  "gp-sphinx==0.1.0a42",
 ]
 
 [tool.uv.workspace]

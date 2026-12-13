@@ -14,9 +14,16 @@ $ pip install --user --upgrade --pre gp-sphinx
 $ uv add gp-sphinx --prerelease allow
 ```
 
-## gp-sphinx 0.1.0a42 (unreleased)
+## gp-sphinx 0.1.0a43 (unreleased)
 
 <!-- To maintainers and contributors: Please add notes for the forthcoming version below -->
+
+## gp-sphinx 0.1.0a42 (2026-12-12)
+
+gp-sphinx 0.1.0a42 keeps the **Full view** icon beside its label after
+documentation updates, including incremental builds. Mermaid arrow labels
+now match the spacing, borders and square corners of flowchart steps in
+light and dark themes.
 
 ### Fixes
 
