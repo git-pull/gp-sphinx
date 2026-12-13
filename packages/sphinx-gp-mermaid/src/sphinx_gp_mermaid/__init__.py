@@ -65,6 +65,7 @@ import typing as t
 from docutils import nodes
 from docutils.parsers.rst import directives
 from sphinx.util.docutils import SphinxDirective
+from sphinx.util.fileutil import copy_asset
 from sphinx.util.logging import getLogger
 
 if t.TYPE_CHECKING:
@@ -218,9 +219,9 @@ _MONO_STACK = "'SFMono-Regular', Menlo, Consolas, Monaco, 'Liberation Mono', mon
 def _theme_css(theme: str) -> str:
     """Return the CSS injected into a rendered SVG for the given theme.
 
-    Renders ``:::cmd`` nodes in a monospace font so commands read as code;
-    centres each node label in its box; and collapses mermaid's three stacked
-    edge-label backgrounds into one padded chip in the theme's label colour.
+    Render ``:::cmd`` nodes in monospace and centre each label in its box.
+    Draw each edge label's background and border on its paragraph. Including
+    the 1px border, the padding matches a flowchart step (12px by 20px).
 
     Centering uses ``display: table`` + ``margin: 0 auto`` rather than a width
     or flex rule: the build's headless Chrome may render the font at a different
@@ -249,8 +250,8 @@ def _theme_css(theme: str) -> str:
         " .edgeLabel { background: transparent !important; }"
         " .edgeLabel p {"
         " background: " + bg + " !important;"
-        " padding: 3px 10px !important;"
-        " border-radius: 4px !important;"
+        " padding: 11px 19px !important;"
+        " border: 1px solid " + _HAIRLINE[theme] + " !important;"
         " white-space: normal !important;"
         " }"
     )
@@ -909,22 +910,41 @@ def setup(app: Sphinx) -> ExtensionMetadata:
         ),
     )
 
-    _static_dir = str(pathlib.Path(__file__).parent / "_static")
+    static = pathlib.Path(__file__).parent / "_static"
+    css = "css/sphinx_gp_mermaid.css"
+    js = "js/sphinx_gp_mermaid.js"
+    # Some CDNs ignore Sphinx's ?v= query string. Change both paths together
+    # so a new viewer never picks up a cached stylesheet from an older build.
+    digest = hashlib.sha256(
+        (static / css).read_bytes() + b"\0" + (static / js).read_bytes()
+    )
+    viewer = f"mermaid-{digest.hexdigest()[:12]}"
 
-    def _add_static_path(app: Sphinx) -> None:
-        if _static_dir not in app.config.html_static_path:
-            app.config.html_static_path.append(_static_dir)
+    def _copy_viewer_assets(app: Sphinx) -> None:
+        if app.builder.format != "html":
+            return
+        copy_asset(static, pathlib.Path(app.outdir) / "_static" / viewer)
+        # Cached pages from before the upgrade still use the original paths.
+        if str(static) not in app.config.html_static_path:
+            app.config.html_static_path.append(str(static))
 
-    def _exclude_cache_dir(app: Sphinx, config: Config) -> None:
+    def _configure(app: Sphinx, config: Config) -> None:
         # The render cache lives under the confdir (outside _build) so it
         # survives clean builds; keep Sphinx from treating it as sources.
         if "_mermaid_cache" not in config.exclude_patterns:
             config.exclude_patterns.append("_mermaid_cache")
 
-    app.connect("config-inited", _exclude_cache_dir)
-    app.connect("builder-inited", _add_static_path)
-    app.add_css_file("css/sphinx_gp_mermaid.css")
-    app.add_js_file("js/sphinx_gp_mermaid.js", loading_method="defer")
+        # Sphinx includes these lists in the HTML build hash. An incremental
+        # build must rewrite unchanged pages when either viewer asset changes.
+        stylesheet = (f"{viewer}/{css}", {"priority": 500})
+        script = (f"{viewer}/{js}", {"priority": 500, "defer": "defer"})
+        if stylesheet not in config.html_css_files:
+            config.html_css_files = [*config.html_css_files, stylesheet]
+        if script not in config.html_js_files:
+            config.html_js_files = [*config.html_js_files, script]
+
+    app.connect("config-inited", _configure)
+    app.connect("builder-inited", _copy_viewer_assets)
 
     return {
         "version": _EXTENSION_VERSION,
