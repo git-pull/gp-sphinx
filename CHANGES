@@ -18,6 +18,20 @@ $ uv add gp-sphinx --prerelease allow
 
 <!-- To maintainers and contributors: Please add notes for the forthcoming version below -->
 
+### Fixes
+
+#### Full view keeps its layout after a docs update
+
+The **Full view** icon stays beside its label even if the browser
+cached an older stylesheet. Incremental builds also update the
+diagram viewer on pages you haven’t edited. (#96)
+
+#### Mermaid arrow labels match the steps they connect
+
+Arrow labels now share the spacing, thin borders and square corners
+of flowchart steps in light and dark themes. See “hit” and “miss” in
+the {ref}`diagram gallery <sphinx-gp-mermaid-examples>`. (#96)
+
 ## gp-sphinx 0.1.0a41 (2026-12-12)
 
 gp-sphinx 0.1.0a41 lets readers pan and zoom through Mermaid diagrams
