@@ -42,6 +42,8 @@ fastmcp = false
 fastmcp-slim = false
 # Adopt gp-libs releases immediately, bypassing the global cooldown.
 gp-libs = false
+# Adopt ruff releases immediately, bypassing the global cooldown.
+ruff = false
 
 [dependency-groups]
 dev = [
