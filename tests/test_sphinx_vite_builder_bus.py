@@ -138,7 +138,7 @@ def test_call_soon_logs_exception_without_raising(
     assert any("background coroutine" in r.getMessage() for r in errors)
     # The original exception is attached via exc_info — verify it.
     assert any(
-        r.exc_info is not None
+        isinstance(r.exc_info, tuple)
         and r.exc_info[1] is not None
         and "background failure" in str(r.exc_info[1])
         for r in errors
